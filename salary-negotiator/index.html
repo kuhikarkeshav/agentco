@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salary Range Negotiator (V1) | AgentCo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-600 text-white p-2 rounded-lg font-bold text-xl">💼</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900">Salary Range Negotiator <span class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">V1</span></h1>
+                    <p class="text-xs text-slate-500">AgentCo Career Tools</p>
+                </div>
+            </div>
+            <a href="https://github.com/keshav-kuhikar/agentco" target="_blank" class="text-xs text-slate-600 hover:text-brand-600 font-medium">GitHub Repo ↗</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 md:grid-cols-12 gap-8">
+        
+        <!-- Left Panel: Inputs -->
+        <section class="md:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+            <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                <span>📊</span> Compensation Inputs
+            </h2>
+
+            <!-- Region Selector -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Market / Region</label>
+                <select id="region" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="india">India (CTC, Fixed & Variable)</option>
+                    <option value="global">Global / US (Base Salary & Bonus)</option>
+                </select>
+            </div>
+
+            <!-- Current Salary -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" id="labelCurrent">Current Annual CTC / Salary</label>
+                <div class="relative">
+                    <span id="currencySymbol1" class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm">₹</span>
+                    <input type="number" id="currentSalary" value="1200000" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="e.g., 1200000">
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1">Used to anchor your minimum acceptable hike.</p>
+            </div>
+
+            <!-- Job Posted Min -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" id="labelMin">Job Posted Minimum</label>
+                <div class="relative">
+                    <span id="currencySymbol2" class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm">₹</span>
+                    <input type="number" id="jobMin" value="1500000" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="e.g., 1500000">
+                </div>
+            </div>
+
+            <!-- Job Posted Max -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1" id="labelMax">Job Posted Maximum</label>
+                <div class="relative">
+                    <span id="currencySymbol3" class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm">₹</span>
+                    <input type="number" id="jobMax" value="2500000" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="e.g., 2500000">
+                </div>
+            </div>
+
+            <!-- Experience Level -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Your Match / Experience Level</label>
+                <select id="experienceLevel" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="solid">Strong Match (Target ~75% of range)</option>
+                    <option value="expert" selected>Top Match / Exceeds (Target ~80-85% of range)</option>
+                    <option value="junior">Transition / Growing (Target ~65-70% of range)</option>
+                </select>
+            </div>
+
+            <button onclick="calculateStrategy()" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-lg shadow transition-all text-sm flex items-center justify-center gap-2">
+                <span>⚡</span> Calculate Negotiation Strategy
+            </button>
+        </section>
+
+        <!-- Right Panel: Results & Scripts -->
+        <section class="md:col-span-7 space-y-6">
+            
+            <!-- Output Summary Card -->
+            <div id="resultCard" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span>🎯</span> Recommended Strategy & Numbers
+                </h3>
+
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                    <div>
+                        <span class="text-xs text-slate-500 font-medium block">Recommended Anchor Ask</span>
+                        <span id="resAnchor" class="text-2xl font-black text-brand-700">₹21,50,000</span>
+                    </div>
+                    <div>
+                        <span class="text-xs text-slate-500 font-medium block">Expected Hike</span>
+                        <span id="resHike" class="text-2xl font-black text-slate-800">+43%</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2 text-sm text-slate-600">
+                    <p id="resInsight" class="leading-relaxed">
+                        Based on your inputs, the posted range is <span id="spanRangeText" class="font-semibold text-slate-800">₹15L - ₹25L</span>. Aiming for an anchor at 80% of the band positions you strongly while leaving room for negotiation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Copy-Paste Scripts Box -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <span>💬</span> Negotiation Scripts
+                    </h3>
+                    <div class="flex gap-2">
+                        <button onclick="switchScript('initial')" id="btnInitial" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white transition">Initial Ask</button>
+                        <button onclick="switchScript('counter')" id="btnCounter" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Counter-Offer</button>
+                    </div>
+                </div>
+
+                <!-- Script Display Area -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span id="scriptTitle" class="text-xs font-bold uppercase tracking-wider text-slate-500">Scenario: Initial Salary Expectation (Email / Application Form)</span>
+                        <button onclick="copyScript()" class="text-xs text-brand-600 hover:text-brand-700 font-semibold flex items-center gap-1 bg-brand-50 hover:bg-brand-100 px-2.5 py-1 rounded transition">
+                            <span>📋</span> Copy Script
+                        </button>
+                    </div>
+
+                    <div class="relative">
+                        <textarea id="scriptContent" rows="6" readonly class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 font-mono leading-relaxed focus:outline-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        AgentCo • Salary Range Negotiator V1 • Built with Tailwind CSS & Vanilla JS
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const regionSelect = document.getElementById('region');
+        const labelCurrent = document.getElementById('labelCurrent');
+        const currencySymbol1 = document.getElementById('currencySymbol1');
+        const currencySymbol2 = document.getElementById('currencySymbol2');
+        const currencySymbol3 = document.getElementById('currencySymbol3');
+
+        regionSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'global') {
+                labelCurrent.textContent = 'Current Annual Base Salary ($)';
+                currencySymbol1.textContent = '$';
+                currencySymbol2.textContent = '$';
+                currencySymbol3.textContent = '$';
+                document.getElementById('currentSalary').value = 120000;
+                document.getElementById('jobMin').value = 140000;
+                document.getElementById('jobMax').value = 200000;
+            } else {
+                labelCurrent.textContent = 'Current Annual CTC / Salary (₹)';
+                currencySymbol1.textContent = '₹';
+                currencySymbol2.textContent = '₹';
+                currencySymbol3.textContent = '₹';
+                document.getElementById('currentSalary').value = 1200000;
+                document.getElementById('jobMin').value = 1500000;
+                document.getElementById('jobMax').value = 2500000;
+            }
+            calculateStrategy();
+        });
+
+        let currentScriptType = 'initial';
+
+        function formatCurrency(val, region) {
+            if (region === 'global') {
+                return '$' + Number(val).toLocaleString('en-US');
+            } else {
+                // Indian numbering system or standard
+                return '₹' + Number(val).toLocaleString('en-IN');
+            }
+        }
+
+        function calculateStrategy() {
+            const region = regionSelect.value;
+            const current = parseFloat(document.getElementById('currentSalary').value) || 0;
+            const min = parseFloat(document.getElementById('jobMin').value) || 0;
+            const max = parseFloat(document.getElementById('jobMax').value) || 0;
+            const expLevel = document.getElementById('experienceLevel').value;
+
+            let factor = 0.75;
+            if (expLevel === 'expert') factor = 0.82;
+            if (expLevel === 'junior') factor = 0.68;
+
+            let anchor = min + (max - min) * factor;
+
+            // Ensure anchor is sensible relative to current
+            if (current > 0 && anchor < current * 1.15) {
+                // If calculated anchor is less than 15% hike over current, bump it up if within range
+                let suggestedBumps = current * 1.25;
+                if (suggestedBumps <= max && suggestedBumps >= min) {
+                    anchor = suggestedBumps;
+                }
+            }
+
+            const hike = current > 0 ? Math.round(((anchor - current) / current) * 100) : 0;
+
+            document.getElementById('resAnchor').textContent = formatCurrency(Math.round(anchor), region);
+            document.getElementById('resHike').textContent = (hike > 0 ? '+' : '') + hike + '%';
+            
+            const rangeText = `${formatCurrency(min, region)} - ${formatCurrency(max, region)}`;
+            document.getElementById('spanRangeText').textContent = rangeText;
+
+            // Update insight text
+            document.getElementById('resInsight').innerHTML = `
+                Based on your inputs, the posted range is <span class="font-semibold text-slate-800">${rangeText}</span>. 
+                Targeting an anchor of <span class="font-semibold text-brand-700">${formatCurrency(Math.round(anchor), region)}</span> positions you competitively at the upper-middle of the band while justifying your value.
+            `;
+
+            updateScripts(anchor, min, max, region);
+        }
+
+        function updateScripts(anchor, min, max, region) {
+            const formattedAnchor = formatCurrency(Math.round(anchor), region);
+            const formattedMin = formatCurrency(min, region);
+            const formattedMax = formatCurrency(max, region);
+
+            let initialScript = "";
+            let counterScript = "";
+
+            if (region === 'india') {
+                initialScript = `Subject: Salary Expectations - [Your Name] / [Role Title]
+
+Hi [Recruiter Name],
+
+Thank you for discussing the role of [Role Title] with me. Based on the responsibilities and my experience bringing strong value to the team, I am looking for a total CTC around ${formattedAnchor} (with a healthy fixed component and performance bonus/variable as per company structure). 
+
+I understand the posted budget range is ${formattedMin} to ${formattedMax}, and I am confident that my background aligns well with the upper bracket of this band. I am excited about the opportunity and open to discussing a structure that works well for both parties.
+
+Best regards,
+[Your Name]`;
+
+                counterScript = `Subject: Regarding the Offer for [Role Title] - [Your Name]
+
+Hi [Hiring Manager/Recruiter Name],
+
+Thank you so much for the offer letter for the [Role Title] position. I am very excited about the team and the impact we can make.
+
+Regarding the compensation of [Offered CTC], given my background and current market standards for this scope of work, I was hoping we could land closer to ${formattedAnchor} (within your posted range of ${formattedMin} - ${formattedMax}). 
+
+If we can bridge this gap on the fixed compensation or include a joining bonus, I would be thrilled to sign and commit immediately. Looking forward to your thoughts.
+
+Best regards,
+[Your Name]`;
+            } else {
+                initialScript = `Subject: Salary Expectations - [Your Name] / [Role Title]
+
+Hi [Recruiter Name],
+
+Thank you for sharing details on the [Role Title] role. Based on my expertise and market benchmarks for this level, my target base salary is ${formattedAnchor}. 
+
+I understand the position range is ${formattedMin} - ${formattedMax}, and I believe my background positions me strongly in this tier. I look forward to moving forward in the process.
+
+Best regards,
+[Your Name]`;
+
+                counterScript = `Subject: Offer Discussion - [Role Title] - [Your Name]
+
+Hi [Hiring Manager/Recruiter Name],
+
+Thank you for extending the offer for the [Role Title] role. I am genuinely excited about the mission and team.
+
+Reviewing the base salary of [Offered Salary], given my level of experience and the responsibilities of the role, I was targeting ${formattedAnchor} (fitting within your posted range of ${formattedMin} - ${formattedMax}). 
+
+If we can reach ${formattedAnchor} on base salary, I am ready to accept the offer right away. Let me know if we can make this adjustment.
+
+Best regards,
+[Your Name]`;
+            }
+
+            window.currentScripts = {
+                initial: initialScript,
+                counter: counterScript
+            };
+
+            renderActiveScript();
+        }
+
+        function switchScript(type) {
+            currentScriptType = type;
+            const btnInitial = document.getElementById('btnInitial');
+            const btnCounter = document.getElementById('btnCounter');
+            const scriptTitle = document.getElementById('scriptTitle');
+
+            if (type === 'initial') {
+                btnInitial.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white transition";
+                btnCounter.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+                scriptTitle.textContent = "Scenario: Initial Salary Expectation (Email / Application Form)";
+            } else {
+                btnCounter.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-brand-600 text-white transition";
+                btnInitial.className = "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+                scriptTitle.textContent = "Scenario: Counter-Offer Response (When Initial Offer is Below Target)";
+            }
+
+            renderActiveScript();
+        }
+
+        function renderActiveScript() {
+            if (window.currentScripts) {
+                document.getElementById('scriptContent').value = window.currentScripts[currentScriptType];
+            }
+        }
+
+        function copyScript() {
+            const textarea = document.getElementById('scriptContent');
+            textarea.select();
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                const btn = event.currentTarget;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<span>✅</span> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+
+        // Initial calculation on load
+        window.onload = calculateStrategy;
+    </script>
+</body>
+</html>
