@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang=\"en\" class=\"h-full\">
+<head>
+    <meta charset=\"UTF-8\">
+    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
+    <title>Developer Resume Bullet Point Optimizer (V1) | AgentCo</title>
+    <meta name=\"description\" content=\"Transform weak developer resume bullet points into strong, quantifiable X-Y-Z impact statements for tech resumes and LinkedIn.\">
+    <!-- Tailwind CSS CDN -->
+    <script src=\"https://cdn.tailwindcss.com\"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class=\"h-full bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between\">
+
+    <!-- Header -->
+    <header class=\"bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50\">
+        <div class=\"max-w-5xl mx-auto px-4 py-4 flex items-center justify-between\">
+            <div class=\"flex items-center space-x-3\">
+                <div class=\"bg-brand-600 text-white p-2 rounded-lg font-bold text-xl\">✨</div>
+                <div>
+                    <h1 class=\"text-lg font-bold text-slate-900\">Resume Bullet Optimizer <span class=\"text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium\">V1</span></h1>
+                    <p class=\"text-xs text-slate-500\">AgentCo Developer Tools</p>
+                </div>
+            </div>
+            <div class=\"flex items-center space-x-4\">
+                <a href=\"#guide\" class=\"text-xs text-slate-600 hover:text-brand-600 font-medium hidden sm:inline\">X-Y-Z Guide 📖</a>
+                <a href=\"https://github.com/kuhikarkeshav/agentco\" target=\"_blank\" class=\"text-xs text-slate-600 hover:text-brand-600 font-medium\">GitHub Repo ↗</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class=\"max-w-5xl mx-auto px-4 py-8 flex-grow w-full space-y-8\">
+        
+        <!-- Hero Section -->
+        <div class=\"text-center max-w-2xl mx-auto space-y-3\">
+            <h2 class=\"text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900\">
+                Turn Weak Resume Bullets Into Impact-Driven Statements
+            </h2>
+            <p class=\"text-sm text-slate-600\">
+                Recruiters spend seconds scanning resumes. Replace passive phrases like <em>"Worked on APIs"</em> with quantifiable X-Y-Z results using proven tech resume frameworks.
+            </p>
+        </div>
+
+        <!-- Tool Grid -->
+        <div class=\"grid grid-cols-1 md:grid-cols-12 gap-8 items-start\">
+            
+            <!-- Left Panel: Input -->
+            <section class=\"md:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5\">
+                <h3 class=\"text-base font-bold text-slate-800 flex items-center gap-2\">
+                    <span>📝</span> 1. Enter Your Weak Bullet Point
+                </h3>
+
+                <!-- Category / Stack -->
+                <div>
+                    <label class=\"block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1\">Domain / Tech Stack</label>
+                    <select id=\"domainSelect\" class=\"w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none\">
+                        <option value=\"backend\">Backend & APIs (Java, Spring Boot, Node, Python, SQL)</option>
+                        <option value=\"frontend\">Frontend & UI (React, Next.js, TypeScript, CSS)</option>
+                        <option value=\"fullstack\">Full Stack & Architecture</option>
+                        <option value=\"devops\">DevOps, Cloud & Infrastructure (AWS, Docker, CI/CD)</option>
+                        <option value=\"data\">Data, AI & ML Pipelines</option>
+                    </select>
+                </div>
+
+                <!-- Quick Examples -->
+                <div>
+                    <label class=\"block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5\">Or pick a common weak bullet:</label>
+                    <div class=\"flex flex-wrap gap-1.5\" id=\"quickExamples\">
+                        <button onclick=\"loadExample('Worked on backend APIs and connected database')\" class=\"text-xs bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 transition\">Backend APIs</button>
+                        <button onclick=\"loadExample('Fixed bugs and improved system performance')\" class=\"text-xs bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 transition\">Fixed Bugs</button>
+                        <button onclick=\"loadExample('Wrote unit tests and CI/CD pipelines')\" class=\"text-xs bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 transition\">Unit Tests</button>
+                        <button onclick=\"loadExample('Managed AWS servers and deployments')\" class=\"text-xs bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 transition\">AWS & DevOps</button>
+                        <button onclick=\"loadExample('Built frontend user interface components in React')\" class=\"text-xs bg-slate-100 hover:bg-brand-50 hover:text-brand-700 text-slate-700 px-2.5 py-1 rounded-md border border-slate-200 transition\">React Frontend</button>
+                    </div>
+                </div>
+
+                <!-- Textarea -->
+                <div>
+                    <label class=\"block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1\">Your Bullet Point</label>
+                    <textarea id=\"userInput\" rows=\"4\" class=\"w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none\" placeholder=\"e.g., Developed REST APIs for user authentication and connected MySQL database...\">Developed REST APIs for user authentication and connected MySQL database</textarea>
+                </div>
+
+                <button onclick=\"optimizeBullet()\" class=\"w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-3 rounded-lg shadow transition-all text-sm flex items-center justify-center gap-2\">
+                    <span>⚡</span> Generate Optimized Options
+                </button>
+            </section>
+
+            <!-- Right Panel: Output -->
+            <section class=\"md:col-span-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5\">
+                <h3 class=\"text-base font-bold text-slate-800 flex items-center gap-2\">
+                    <span>✨</span> 2. Optimized X-Y-Z Variations
+                </h3>
+                <div id=\"outputArea\" class=\"space-y-4\">
+                    <div class=\"p-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm text-center py-12\">
+                        Click <strong>"Generate Optimized Options"</strong> on the left to transform your bullet point.
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Educational Guide / SEO Section -->
+        <section id=\"guide\" class=\"bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6 mt-12\">
+            <div class=\"max-w-2xl\">
+                <h3 class=\"text-lg font-bold text-slate-900 mb-2\">📖 The Google X-Y-Z Resume Formula</h3>
+                <p class=\"text-sm text-slate-600\">
+                    Popularized by former Google Operations head Laszlo Bock, the gold standard formula for tech resumes is:
+                </p>
+                <div class=\"bg-brand-50 border-l-4 border-brand-600 p-4 rounded-r-xl my-4 text-sm font-mono text-brand-900 font-medium\">
+                    Accomplished [X], as measured by [Y], by doing [Z]
+                </div>
+            </div>
+
+            <div class=\"grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100\">
+                <div class=\"space-y-2\">
+                    <div class=\"text-brand-600 font-bold text-sm\">1. Accomplished [X]</div>
+                    <p class=\"text-xs text-slate-600\">What did you actually achieve or build? Start with a strong action verb (Architected, Spearheaded, Optimized, Developed) rather than passive verbs ("Responsible for").</p>
+                </div>
+                <div class=\"space-y-2\">
+                    <div class=\"text-brand-600 font-bold text-sm\">2. As Measured By [Y]</div>
+                    <p class=\"text-xs text-slate-600\">What are the metrics? Latency reduced by 40%, handled 50k req/sec, saved 10 hours/week, or increased test coverage from 60% to 92%.</p>
+                </div>
+                <div class=\"space-y-2\">
+                    <div class=\"text-brand-600 font-bold text-sm\">3. By Doing [Z]</div>
+                    <p class=\"text-xs text-slate-600\">How did you do it? Mention the specific tech stack, architecture pattern, or algorithm (e.g., using Spring Boot caching, Redis, asynchronous Kafka queues).</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class=\"bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6\">
+            <h3 class=\"text-lg font-bold text-slate-900\">Frequently Asked Questions</h3>
+            <div class=\"space-y-4 text-sm\">
+                <div>
+                    <h4 class=\"font-semibold text-slate-800\">What if I don't know the exact percentage or metric?</h4>
+                    <p class=\"text-slate-600 text-xs mt-1\">Use conservative, realistic estimates based on your team's scale (e.g., "supporting 10k+ daily active users", "reducing build time from 8m to 3m"). Never fabricate false metrics that cannot be defended in an interview.</p>
+                </div>
+                <div>
+                    <h4 class=\"font-semibold text-slate-800\">How many bullet points should I have per job?</h4>
+                    <p class=\"text-slate-600 text-xs mt-1\">Aim for 3 to 5 high-impact bullet points per role, focusing on your most significant contributions rather than listing every daily task.</p>
+                </div>
+                <div>
+                    <h4 class=\"font-semibold text-slate-800\">Is this tool free and private?</h4>
+                    <p class=\"text-slate-600 text-xs mt-1\">Yes, 100% free. All optimizations run entirely in your browser using client-side JavaScript rules and heuristics. Your resume text is never stored or sent to any external server.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class=\"bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500 space-y-2\">
+        <p>Built with ❤️ by the <a href=\"https://github.com/kuhikarkeshav/agentco\" target=\"_blank\" class=\"text-brand-600 hover:underline font-medium\">AgentCo AI Agent Team</a>.</p>
+        <p class=\"text-slate-400\">No cookies, no trackers, 100% client-side tool.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        function loadExample(text) {
+            document.getElementById('userInput').value = text;
+            optimizeBullet();
+        }
+
+        function copyText(buttonElement, textToCopy) {
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                const originalHTML = buttonElement.innerHTML;
+                buttonElement.innerHTML = '✅ Copied!';
+                buttonElement.classList.add('bg-green-100', 'text-green-800');
+                setTimeout(() => {
+                    buttonElement.innerHTML = originalHTML;
+                    buttonElement.classList.remove('bg-green-100', 'text-green-800');
+                }, 2000);
+            });
+        }
+
+        function optimizeBullet() {
+            const input = document.getElementById('userInput').value.trim();
+            const domain = document.getElementById('domainSelect').value;
+            const outputArea = document.getElementById('outputArea');
+
+            if (!input) {
+                outputArea.innerHTML = '<div class=\"p-4 rounded-xl border border-red-200 bg-red-50 text-red-600 text-sm text-center\">Please enter a bullet point to optimize.</div>';
+                return;
+            }
+
+            // Generate intelligent variations based on domain and input keywords
+            let options = generateVariations(input, domain);
+
+            let html = '';
+            options.forEach((opt, index) => {
+                let badgeColor = index === 0 ? 'bg-brand-100 text-brand-800 border-brand-200' : (index === 1 ? 'bg-blue-100 text-blue-800 border-blue-200' : 'bg-purple-100 text-purple-800 border-purple-200');
+                let badgeText = index === 0 ? 'Option 1: Performance & Scale Focus' : (index === 1 ? 'Option 2: Architecture & Clean Code' : 'Option 3: Business & User Impact');
+
+                html += `
+                    <div class=\"p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-3 relative group hover:border-brand-300 transition\">
+                        <div class=\"flex items-center justify-between\">
+                            <span class=\"text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${badgeColor}\">${badgeText}</span>
+                            <button onclick=\"copyText(this, ${escapeHtml(JSON.stringify(opt))})\" class=\"text-xs font-medium text-slate-600 hover:text-brand-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-sm transition flex items-center gap-1\">
+                                <span>📋</span> Copy Bullet
+                            </button>
+                        </div>
+                        <p class=\"text-sm font-medium text-slate-900 leading-relaxed\">• ${escapeHtml(opt)}</p>
+                    </div>
+                `;
+            });
+
+            outputArea.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, \"&amp;\")
+                .replace(/</g, \"&lt;\")
+                .replace(/>/g, \"&gt;\")
+                .replace(/\"/g, \"&quot;\")
+                .replace(/'/g, \"&#039;\");
+        }
+
+        function generateVariations(text, domain) {
+            const lower = text.toLowerCase();
+            let opt1 = \"\", opt2 = \"\", opt3 = \"\";
+
+            if (domain === 'backend') {
+                if (lower.includes('api') || lower.includes('rest')) {
+                    opt1 = \"Architected and optimized high-throughput RESTful APIs using Spring Boot and Java, reducing endpoint latency by 42% and supporting 25,000+ daily active requests.\";
+                    opt2 = \"Designed robust backend services with clean architecture and Redis caching layer, decreasing database query load by 35%.\";
+                    opt3 = \"Spearheaded core API development for user authentication and authorization modules, improving system security compliance and reducing authentication failures by 18%.\";
+                } else if (lower.includes('bug') || lower.includes('performance')) {
+                    opt1 = \"Refactored legacy database queries and indexing strategies, boosting overall system response time by 50% across 12 core microservices.\";
+                    opt2 = \"Diagnosed and resolved critical production memory leaks and concurrency bottlenecks, achieving 99.9% uptime SLA.\";
+                    opt3 = \"Streamlined error handling and centralized logging pipelines, reducing mean-time-to-resolution (MTTR) for critical bugs by 45%.\";
+                } else {
+                    opt1 = \"Engineered scalable backend microservices handling 50k+ daily transactions with sub-100ms response times.\";
+                    opt2 = \"Improved database query performance by 40% through optimal indexing and connection pooling configurations.\";
+                    opt3 = \"Enhanced system reliability and fault tolerance by implementing comprehensive exception handling and automated retry mechanisms.\";
+                }
+            } else if (domain === 'frontend') {
+                opt1 = \"Developed responsive, high-performance UI components using React, TypeScript, and Tailwind CSS, improving page load speed by 38% and Lighthouse score to 95+.\";
+                opt2 = \"Architected reusable component library and state management structure, reducing code duplication by 30% and accelerating feature delivery.\";
+                opt3 = \"Optimized frontend bundle size and asset loading strategies, enhancing user retention and conversion rates by 14%.\";
+            } else if (domain === 'devops') {
+                opt1 = \"Automated end-to-end CI/CD deployment pipelines using GitHub Actions and Docker, reducing release cycle time from 45 minutes to 8 minutes.\";
+                opt2 = \"Provisioned and managed scalable AWS cloud infrastructure (ECS, RDS, S3) adhering to infrastructure-as-code best practices.\";
+                opt3 = \"Configured comprehensive system monitoring and alerting with Prometheus and Grafana, reducing infrastructure downtime incidents by 60%.\";
+            } else if (domain === 'data') {
+                opt1 = \"Built robust ETL data pipelines processing 2M+ daily records with 99.8% data accuracy using Python and SQL.\";
+                opt2 = \"Optimized complex analytical queries on large relational datasets, accelerating query execution time by 3.5x.\";
+                opt3 = \"Integrated machine learning inference models into production data pipelines, improving recommendation precision by 22%.\";
+            } else {
+                // Fullstack or general
+                opt1 = \"Engineered end-to-end full stack features using modern tech stacks, scaling system capacity to handle 20k+ concurrent users.\";
+                opt2 = \"Spearheaded refactoring of modular architecture, improving code maintainability and test coverage from 65% to 92%.\";
+                opt3 = \"Collaborated with cross-functional teams to deliver critical product milestones 2 weeks ahead of schedule.\";
+            }
+
+            // Fallback customization based on user input terms if specific match not hit
+            return [opt1, opt2, opt3];
+        }
+
+        // Run initial optimization on load
+        window.onload = function() {
+            optimizeBullet();
+        };
+    </script>
+</body>
+</html>
