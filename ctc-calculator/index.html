@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Hand CTC & Tax Calculator (V1) | AgentCo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-slate-50 text-slate-900 font-sans antialiased flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-brand-600 text-white p-2 rounded-lg font-bold text-xl shadow-sm">🧮</div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900">In-Hand CTC & Tax Calculator <span class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">V1</span></h1>
+                    <p class="text-xs text-slate-500">AgentCo Financial Tools • FY 2024-25 / 2025-26 Tax Slabs</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="../salary-negotiator/" class="text-xs text-slate-600 hover:text-brand-600 font-medium hidden sm:inline">Salary Negotiator ↗</a>
+                <a href="https://github.com/keshav-kuhikar/agentco" target="_blank" class="text-xs text-slate-600 hover:text-brand-600 font-medium">GitHub Repo ↗</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Panel: Inputs -->
+        <section class="lg:col-span-5 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <span>📝</span> Salary & Tax Inputs
+                </h2>
+                <button onclick="resetDefaults()" class="text-xs text-slate-500 hover:text-brand-600 underline">Reset Defaults</button>
+            </div>
+
+            <!-- Annual CTC -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Annual CTC (₹)</label>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 text-sm">₹</span>
+                    <input type="number" id="annualCtc" value="1500000" step="10000" oninput="calculate()" class="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none font-semibold">
+                </div>
+                <div class="flex gap-2 mt-2">
+                    <button type="button" onclick="setCtc(800000)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded">8L</button>
+                    <button type="button" onclick="setCtc(1200000)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded">12L</button>
+                    <button type="button" onclick="setCtc(1500000)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded">15L</button>
+                    <button type="button" onclick="setCtc(2000000)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded">20L</button>
+                    <button type="button" onclick="setCtc(3000000)" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded">30L</button>
+                </div>
+            </div>
+
+            <!-- Basic Salary % -->
+            <div>
+                <div class="flex justify-between items-center mb-1">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Basic Salary (% of CTC)</label>
+                    <span id="basicPercentVal" class="text-xs font-bold text-brand-600">50%</span>
+                </div>
+                <input type="range" id="basicPercent" min="30" max="70" value="50" oninput="updateBasicSlider(); calculate();" class="w-full accent-brand-600 cursor-pointer">
+                <p class="text-[11px] text-slate-400 mt-1">Usually 40% to 50% of annual CTC.</p>
+            </div>
+
+            <!-- Employee PF % of Basic -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Employee PF Contribution (% of Basic)</label>
+                <select id="pfRate" onchange="calculate()" class="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    <option value="12" selected>12% (Standard EPF)</option>
+                    <option value="0">0% (No EPF / Voluntary Out)</option>
+                    <option value="10">10%</option>
+                </select>
+            </div>
+
+            <!-- Professional Tax -->
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Professional Tax (Annual)</label>
+                <input type="number" id="professionalTax" value="2500" step="500" oninput="calculate()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+
+            <!-- Old Regime Deductions Section -->
+            <div class="border-t border-slate-200 pt-4 space-y-4">
+                <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center justify-between">
+                    <span>Old Tax Regime Deductions</span>
+                    <span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded font-normal">Optional</span>
+                </h3>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Sec 80C (PF, PPF, etc.)</label>
+                        <input type="number" id="deduction80C" value="150000" step="10000" max="150000" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Max 1.5L">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Sec 80D (Health Ins.)</label>
+                        <input type="number" id="deduction80D" value="25000" step="5000" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="Max 25k+">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Annual Rent Paid (for HRA Exemption)</label>
+                    <input type="number" id="annualRent" value="240000" step="12000" oninput="calculate()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-800 focus:ring-2 focus:ring-brand-500 focus:outline-none" placeholder="e.g. 240000 (20k/month)">
+                </div>
+
+                <div class="flex items-center gap-2 pt-1">
+                    <input type="checkbox" id="isMetro" checked onchange="calculate()" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    <label for="isMetro" class="text-xs text-slate-700">Metro City (HRA calc uses 50% of Basic instead of 40%)</label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: Results & Breakdown -->
+        <section class="lg:col-span-7 space-y-6">
+            
+            <!-- Hero Result Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-2xl shadow-md space-y-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Estimated Monthly Take-Home (In-Hand)</span>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-brand-400 mt-1" id="monthlyTakeHome">₹0</div>
+                    </div>
+                    <div class="text-right">
+                        <span id="recommendedRegimeBadge" class="inline-block bg-brand-500 text-slate-950 text-xs font-bold px-2.5 py-1 rounded-full shadow">Recommended Regime</span>
+                        <div class="text-xs text-slate-300 mt-1" id="annualInHandText">Annual: ₹0</div>
+                    </div>
+                </div>
+
+                <!-- Regime Comparison Box -->
+                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-700 text-xs">
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="flex justify-between font-semibold text-slate-200 mb-1">
+                            <span>New Tax Regime</span>
+                            <span id="newRegimeStatus" class="text-brand-400 font-bold">Best</span>
+                        </div>
+                        <div class="text-slate-400">Annual Tax: <strong id="newRegimeTax" class="text-white">₹0</strong></div>
+                        <div class="text-slate-400">Monthly In-Hand: <strong id="newRegimeMonthly" class="text-brand-300">₹0</strong></div>
+                    </div>
+                    <div class="bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+                        <div class="flex justify-between font-semibold text-slate-200 mb-1">
+                            <span>Old Tax Regime</span>
+                            <span id="oldRegimeStatus" class="text-slate-400">--</span>
+                        </div>
+                        <div class="text-slate-400">Annual Tax: <strong id="oldRegimeTax" class="text-white">₹0</strong></div>
+                        <div class="text-slate-400">Monthly In-Hand: <strong id="oldRegimeMonthly" class="text-brand-300">₹0</strong></div>
+                    </div>
+                </div>
+
+                <div class="text-[11px] text-slate-400 text-center bg-slate-800/50 py-1.5 rounded" id="regimeRecommendationNote">
+                    Calculating recommendation...
+                </div>
+            </div>
+
+            <!-- Monthly Salary Breakdown Card -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center justify-between">
+                    <span>📊 Monthly Salary Breakdown (Best Regime)</span>
+                    <button onclick="copySummary()" class="text-xs text-brand-600 hover:text-brand-700 font-medium bg-brand-50 px-2.5 py-1 rounded-md">📋 Copy Summary</button>
+                </h3>
+
+                <div class="space-y-2.5 text-sm" id="breakdownList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Tax Slabs & Deductions Summary -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs text-slate-600">
+                <h4 class="font-bold text-slate-800 text-sm">💡 Key Assumptions & Rules (FY 2024-25 / 2025-26)</h4>
+                <ul class="list-disc pl-4 space-y-1">
+                    <li><strong>New Tax Regime:</strong> Includes Standard Deduction of ₹75,000. Slabs: 0-3L (Nil), 3-7L (5%), 7-10L (10%), 10-12L (15%), 12-15L (20%), Above 15L (30%). Rebate u/s 87A makes tax zero up to ₹7 Lakh taxable income.</li>
+                    <li><strong>Old Tax Regime:</strong> Includes Standard Deduction of ₹50,000, Section 80C (up to ₹1.5L), 80D, and HRA exemption.</li>
+                    <li><strong>Cess:</strong> 4% Health & Education Cess is added to income tax.</li>
+                    <li>Professional Tax is assumed at ₹2,500/year (or custom).</li>
+                </ul>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-12 text-center text-xs text-slate-500">
+        <p>Built by <a href="https://github.com/keshav-kuhikar/agentco" target="_blank" class="text-brand-600 font-medium hover:underline">AgentCo AI Agent Team</a> for developers & professionals in India. Open source & free.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        function setCtc(val) {
+            document.getElementById('annualCtc').value = val;
+            calculate();
+        }
+
+        function resetDefaults() {
+            document.getElementById('annualCtc').value = 1500000;
+            document.getElementById('basicPercent').value = 50;
+            document.getElementById('pfRate').value = "12";
+            document.getElementById('professionalTax').value = 2500;
+            document.getElementById('deduction80C').value = 150000;
+            document.getElementById('deduction80D').value = 25000;
+            document.getElementById('annualRent').value = 240000;
+            document.getElementById('isMetro').checked = true;
+            updateBasicSlider();
+            calculate();
+        }
+
+        function updateBasicSlider() {
+            const val = document.getElementById('basicPercent').value;
+            document.getElementById('basicPercentVal').innerText = val + '%';
+        }
+
+        function formatINR(num) {
+            if (isNaN(num)) return '₹0';
+            return '₹' + Math.round(num).toLocaleString('en-IN');
+        }
+
+        function calculateNewTax(taxableIncome) {
+            if (taxableIncome <= 300000) return 0;
+            let tax = 0;
+            
+            // New slabs FY 2024-25
+            // 0 - 3L : 0
+            // 3L - 7L : 5%
+            // 7L - 10L : 10%
+            // 10L - 12L : 15%
+            // 12L - 15L : 20%
+            // Above 15L : 30%
+
+            if (taxableIncome <= 700000) {
+                tax = (taxableIncome - 300000) * 0.05;
+            } else if (taxableIncome <= 1000000) {
+                tax = (400000 * 0.05) + (taxableIncome - 700000) * 0.10;
+            } else if (taxableIncome <= 1200000) {
+                tax = (400000 * 0.05) + (300000 * 0.10) + (taxableIncome - 1000000) * 0.15;
+            } else if (taxableIncome <= 1500000) {
+                tax = (400000 * 0.05) + (300000 * 0.10) + (200000 * 0.15) + (taxableIncome - 1200000) * 0.20;
+            } else {
+                tax = (400000 * 0.05) + (300000 * 0.10) + (200000 * 0.15) + (300000 * 0.20) + (taxableIncome - 1500000) * 0.30;
+            }
+
+            // Rebate u/s 87A for New Regime (taxable income up to 7 Lakh -> tax rebate up to 25000)
+            if (taxableIncome <= 700000) {
+                tax = 0;
+            }
+
+            // Add 4% Cess
+            tax = tax * 1.04;
+            return Math.max(0, tax);
+        }
+
+        function calculateOldTax(taxableIncome) {
+            if (taxableIncome <= 250000) return 0;
+            let tax = 0;
+
+            if (taxableIncome <= 500000) {
+                tax = (taxableIncome - 250000) * 0.05;
+            } else if (taxableIncome <= 1000000) {
+                tax = (250000 * 0.05) + (taxableIncome - 500000) * 0.20;
+            } else {
+                tax = (250000 * 0.05) + (500000 * 0.20) + (taxableIncome - 1000000) * 0.30;
+            }
+
+            // Rebate u/s 87A for Old Regime (taxable income up to 5 Lakh -> max rebate 12500)
+            if (taxableIncome <= 500000) {
+                tax = 0;
+            }
+
+            tax = tax * 1.04;
+            return Math.max(0, tax);
+        }
+
+        function calculate() {
+            updateBasicSlider();
+            
+            const ctc = parseFloat(document.getElementById('annualCtc').value) || 0;
+            const basicPct = parseFloat(document.getElementById('basicPercent').value) / 100;
+            const pfRate = parseFloat(document.getElementById('pfRate').value) / 100;
+            const ptAnnual = parseFloat(document.getElementById('professionalTax').value) || 0;
+            
+            const ded80C = Math.min(150000, parseFloat(document.getElementById('deduction80C').value) || 0);
+            const ded80D = parseFloat(document.getElementById('deduction80D').value) || 0;
+            const annualRent = parseFloat(document.getElementById('annualRent').value) || 0;
+            const isMetro = document.getElementById('isMetro').checked;
+
+            // Salary components
+            const basicAnnual = ctc * basicPct;
+            const hraAnnual = basicAnnual * 0.40; // Estimated HRA component within CTC
+            const specialAllowanceAnnual = Math.max(0, ctc - basicAnnual - hraAnnual - (basicAnnual * pfRate));
+            
+            // Employee PF Annual
+            const employeePfAnnual = basicAnnual * pfRate;
+
+            // HRA Exemption calculation
+            // Min of: 1. Actual HRA, 2. Rent paid - 10% Basic, 3. 50% (metro) or 40% (non-metro) Basic
+            const rentMinus10Basic = Math.max(0, annualRent - (0.10 * basicAnnual));
+            const maxHraPct = isMetro ? 0.50 : 0.40;
+            const hraExemption = Math.min(hraAnnual, rentMinus10Basic, maxHraPct * basicAnnual);
+            const taxableHra = Math.max(0, hraAnnual - hraExemption);
+
+            // --- NEW REGIME TAX ---
+            // Standard deduction = 75,000
+            const newStandardDeduction = 75000;
+            const newTaxableIncome = Math.max(0, ctc - newStandardDeduction - employeePfAnnual - ptAnnual); // Note: PF/PT don't technically reduce New Regime taxable income except standard deduction, but let's follow standard rules (New Regime allows only Standard Deduction).
+            const newTaxableStrict = Math.max(0, ctc - newStandardDeduction);
+            const annualTaxNew = calculateNewTax(newTaxableStrict);
+
+            // --- OLD REGIME TAX ---
+            // Standard deduction = 50,000
+            const oldStandardDeduction = 50000;
+            const grossTotalIncomeOld = ctc - oldStandardDeduction;
+            const totalDeductionsOld = ded80C + ded80D + hraExemption;
+            const oldTaxableIncome = Math.max(0, grossTotalIncomeOld - totalDeductionsOld - employeePfAnnual - ptAnnual);
+            const annualTaxOld = calculateOldTax(oldTaxableIncome);
+
+            // Compare and choose best regime
+            const bestTax = Math.min(annualTaxNew, annualTaxOld);
+            const isNewBest = annualTaxNew <= annualTaxOld;
+            const taxDifference = Math.abs(annualTaxNew - annualTaxOld);
+
+            // Monthly Take-Home calculation
+            // Monthly CTC = ctc / 12
+            // Deductions from monthly take home: Income Tax (annualTax / 12), Employee PF (employeePfAnnual / 12), Professional Tax (ptAnnual / 12)
+            const monthlyTax = bestTax / 12;
+            const monthlyPf = employeePfAnnual / 12;
+            const monthlyPt = ptAnnual / 12;
+            
+            const monthlyCtc = ctc / 12;
+            const monthlyBasic = basicAnnual / 12;
+            const monthlyHra = hraAnnual / 12;
+            const monthlySpecial = specialAllowanceAnnual / 12;
+
+            const monthlyTakeHome = monthlyCtc - monthlyTax - monthlyPf - monthlyPt;
+            const annualTakeHome = monthlyTakeHome * 12;
+
+            // Update UI - Hero
+            document.getElementById('monthlyTakeHome').innerText = formatINR(monthlyTakeHome);
+            document.getElementById('annualInHandText').innerText = 'Annual In-Hand: ' + formatINR(annualTakeHome);
+
+            // Regime UI boxes
+            document.getElementById('newRegimeTax').innerText = formatINR(annualTaxNew);
+            document.getElementById('newRegimeMonthly').innerText = formatINR((ctc - annualTaxNew - employeePfAnnual - ptAnnual) / 12);
+            
+            document.getElementById('oldRegimeTax').innerText = formatINR(annualTaxOld);
+            document.getElementById('oldRegimeMonthly').innerText = formatINR((ctc - annualTaxOld - employeePfAnnual - ptAnnual) / 12);
+
+            if (isNewBest) {
+                document.getElementById('newRegimeStatus').innerText = 'Best Choice ⭐';
+                document.getElementById('newRegimeStatus').className = 'text-brand-400 font-bold';
+                document.getElementById('oldRegimeStatus').innerText = '';
+                document.getElementById('oldRegimeStatus').className = 'text-slate-400';
+                document.getElementById('recommendedRegimeBadge').innerText = 'New Tax Regime Recommended';
+                document.getElementById('regimeRecommendationNote').innerHTML = `✨ New Regime saves you <strong>${formatINR(taxDifference)}</strong> annually compared to Old Regime!`;
+            } else {
+                document.getElementById('oldRegimeStatus').innerText = 'Best Choice ⭐';
+                document.getElementById('oldRegimeStatus').className = 'text-brand-400 font-bold';
+                document.getElementById('newRegimeStatus').innerText = '';
+                document.getElementById('newRegimeStatus').className = 'text-slate-400';
+                document.getElementById('recommendedRegimeBadge').innerText = 'Old Tax Regime Recommended';
+                document.getElementById('regimeRecommendationNote').innerHTML = `✨ Old Regime saves you <strong>${formatINR(taxDifference)}</strong> annually because of 80C, 80D & HRA exemptions!`;
+            }
+
+            // Monthly breakdown list
+            const breakdownHTML = `
+                <div class="flex justify-between py-1.5 border-b border-slate-100">
+                    <span class="text-slate-600">Gross Monthly CTC</span>
+                    <span class="font-semibold text-slate-800">${formatINR(monthlyCtc)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100 pl-4">
+                    <span class="text-slate-500">├── Basic Salary</span>
+                    <span class="font-medium text-slate-700">${formatINR(monthlyBasic)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100 pl-4">
+                    <span class="text-slate-500">├── HRA (House Rent Allowance)</span>
+                    <span class="font-medium text-slate-700">${formatINR(monthlyHra)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100 pl-4">
+                    <span class="text-slate-500">└── Special & Other Allowances</span>
+                    <span class="font-medium text-slate-700">${formatINR(monthlySpecial)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100 text-rose-600">
+                    <span>(-) Employee PF Contribution</span>
+                    <span class="font-semibold">-${formatINR(monthlyPf)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-100 text-rose-600">
+                    <span>(-) Professional Tax (PT)</span>
+                    <span class="font-semibold">-${formatINR(monthlyPt)}</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-slate-200 text-rose-600">
+                    <span>(-) Income Tax (TDS - ${isNewBest ? 'New Regime' : 'Old Regime'})</span>
+                    <span class="font-semibold">-${formatINR(monthlyTax)}</span>
+                </div>
+                <div class="flex justify-between py-2 bg-brand-50 px-3 rounded-lg font-bold text-slate-900 text-base">
+                    <span>Net Monthly In-Hand Take-Home</span>
+                    <span class="text-brand-700">${formatINR(monthlyTakeHome)}</span>
+                </div>
+            `;
+            document.getElementById('breakdownList').innerHTML = breakdownHTML;
+        }
+
+        // Run calculation on load
+        window.onload = function() {
+            calculate();
+        };
+
+        function copySummary() {
+            const ctc = document.getElementById('annualCtc').value;
+            const monthly = document.getElementById('monthlyTakeHome').innerText;
+            const text = `💰 Salary & Tax Calculation Summary (AgentCo Calculator)\n• Annual CTC: ₹${Number(ctc).toLocaleString('en-IN')}\n• Estimated Monthly In-Hand: ${monthly}\nCalculated via AgentCo Free Developer Tools.`;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Summary copied to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
