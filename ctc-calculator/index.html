@@ -33,12 +33,12 @@
                 <div class="bg-brand-600 text-white p-2 rounded-lg font-bold text-xl shadow-sm">🧮</div>
                 <div>
                     <h1 class="text-lg font-bold text-slate-900">In-Hand CTC & Tax Calculator <span class="text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">V1</span></h1>
-                    <p class="text-xs text-slate-500">AgentCo Financial Tools • FY 2024-25 / 2025-26 Tax Slabs</p>
+                    <p class="text-xs text-slate-500">AgentCo Financial Tools • FY 2025-26 / 2026-27 Tax Slabs</p>
                 </div>
             </div>
             <div class="flex items-center gap-4">
                 <a href="../salary-negotiator/" class="text-xs text-slate-600 hover:text-brand-600 font-medium hidden sm:inline">Salary Negotiator ↗</a>
-                <a href="https://github.com/keshav-kuhikar/agentco" target="_blank" class="text-xs text-slate-600 hover:text-brand-600 font-medium">GitHub Repo ↗</a>
+                <a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-xs text-slate-600 hover:text-brand-600 font-medium">GitHub Repo ↗</a>
             </div>
         </div>
     </header>
@@ -184,7 +184,7 @@
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-3 text-xs text-slate-600">
                 <h4 class="font-bold text-slate-800 text-sm">💡 Key Assumptions & Rules (FY 2024-25 / 2025-26)</h4>
                 <ul class="list-disc pl-4 space-y-1">
-                    <li><strong>New Tax Regime:</strong> Includes Standard Deduction of ₹75,000. Slabs: 0-3L (Nil), 3-7L (5%), 7-10L (10%), 10-12L (15%), 12-15L (20%), Above 15L (30%). Rebate u/s 87A makes tax zero up to ₹7 Lakh taxable income.</li>
+                    <li><strong>New Tax Regime:</strong> Includes Standard Deduction of ₹75,000. Slabs: 0-4L (Nil), 4-8L (5%), 8-12L (10%), 12-16L (15%), 16-20L (20%), 20-24L (25%), Above 24L (30%). Section 87A rebate: tax is zero when taxable income ≤ ₹12 Lakh, with marginal relief just above 12L (tax before cess cannot exceed income above 12L). Then 4% cess. <span class="text-brand-600 font-semibold">Estimate only, not tax advice. Surcharge for income above ₹50 lakh is not included.</span></li>
                     <li><strong>Old Tax Regime:</strong> Includes Standard Deduction of ₹50,000, Section 80C (up to ₹1.5L), 80D, and HRA exemption.</li>
                     <li><strong>Cess:</strong> 4% Health & Education Cess is added to income tax.</li>
                     <li>Professional Tax is assumed at ₹2,500/year (or custom).</li>
@@ -196,7 +196,7 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200 py-4 mt-12 text-center text-xs text-slate-500">
-        <p>Built by <a href="https://github.com/keshav-kuhikar/agentco" target="_blank" class="text-brand-600 font-medium hover:underline">AgentCo AI Agent Team</a> for developers & professionals in India. Open source & free.</p>
+        <p>Built by <a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-brand-600 font-medium hover:underline">AgentCo AI Agent Team</a> for developers & professionals in India. Open source & free.</p>
     </footer>
 
     <!-- JavaScript Logic -->
@@ -230,32 +230,42 @@
         }
 
         function calculateNewTax(taxableIncome) {
-            if (taxableIncome <= 300000) return 0;
+            if (taxableIncome <= 400000) return 0;
             let tax = 0;
-            
-            // New slabs FY 2024-25
-            // 0 - 3L : 0
-            // 3L - 7L : 5%
-            // 7L - 10L : 10%
-            // 10L - 12L : 15%
-            // 12L - 15L : 20%
-            // Above 15L : 30%
 
-            if (taxableIncome <= 700000) {
-                tax = (taxableIncome - 300000) * 0.05;
-            } else if (taxableIncome <= 1000000) {
-                tax = (400000 * 0.05) + (taxableIncome - 700000) * 0.10;
+            // New slabs FY 2025-26 / 2026-27
+            // 0 - 4L : 0
+            // 4L - 8L : 5%
+            // 8L - 12L : 10%
+            // 12L - 16L : 15%
+            // 16L - 20L : 20%
+            // 20L - 24L : 25%
+            // Above 24L : 30%
+
+            if (taxableIncome <= 800000) {
+                tax = (taxableIncome - 400000) * 0.05;
             } else if (taxableIncome <= 1200000) {
-                tax = (400000 * 0.05) + (300000 * 0.10) + (taxableIncome - 1000000) * 0.15;
-            } else if (taxableIncome <= 1500000) {
-                tax = (400000 * 0.05) + (300000 * 0.10) + (200000 * 0.15) + (taxableIncome - 1200000) * 0.20;
+                tax = (400000 * 0.05) + (taxableIncome - 800000) * 0.10;
+            } else if (taxableIncome <= 1600000) {
+                tax = (400000 * 0.05) + (400000 * 0.10) + (taxableIncome - 1200000) * 0.15;
+            } else if (taxableIncome <= 2000000) {
+                tax = (400000 * 0.05) + (400000 * 0.10) + (400000 * 0.15) + (taxableIncome - 1600000) * 0.20;
+            } else if (taxableIncome <= 2400000) {
+                tax = (400000 * 0.05) + (400000 * 0.10) + (400000 * 0.15) + (400000 * 0.20) + (taxableIncome - 2000000) * 0.25;
             } else {
-                tax = (400000 * 0.05) + (300000 * 0.10) + (200000 * 0.15) + (300000 * 0.20) + (taxableIncome - 1500000) * 0.30;
+                tax = (400000 * 0.05) + (400000 * 0.10) + (400000 * 0.15) + (400000 * 0.20) + (400000 * 0.25) + (taxableIncome - 2400000) * 0.30;
             }
 
-            // Rebate u/s 87A for New Regime (taxable income up to 7 Lakh -> tax rebate up to 25000)
-            if (taxableIncome <= 700000) {
+            // Rebate u/s 87A for New Regime: tax is zero when taxable income <= 12 Lakh
+            // with marginal relief just above 12L (tax before cess cannot exceed income above 12L)
+            if (taxableIncome <= 1200000) {
                 tax = 0;
+            } else if (taxableIncome > 1200000) {
+                // Marginal relief: tax before cess cannot exceed income above 12L
+                const incomeAbove12L = taxableIncome - 1200000;
+                if (tax > incomeAbove12L) {
+                    tax = incomeAbove12L;
+                }
             }
 
             // Add 4% Cess
