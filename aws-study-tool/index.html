@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS DVA-C02 Study & Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-gray-100 p-4">
+    <div class="max-w-4xl mx-auto">
+        <header class="mb-8 border-b border-gray-700 pb-4">
+            <h1 class="text-3xl font-bold">AWS DVA-C02 Study & Quiz V1</h1>
+            <p class="text-gray-400">Interactive study tool for AWS Certified Developer - Associate</p>
+        </header>
+
+        <div class="flex space-x-4 mb-6">
+            <button onclick="showTab('checklist')" class="bg-blue-600 px-4 py-2 rounded">Study Checklist</button>
+            <button onclick="showTab('quiz')" class="bg-gray-700 px-4 py-2 rounded">Practice Quiz</button>
+        </div>
+
+        <div id="checklist-tab" class="space-y-6">
+            <div id="checklist-container"></div>
+        </div>
+
+        <div id="quiz-tab" class="hidden space-y-6">
+            <div id="quiz-container"></div>
+        </div>
+    </div>
+
+    <script>
+        const domains = [
+            {name: "Deployment", items: ["Elastic Beanstalk", "Lambda Versions/Aliases", "CodePipeline", "CloudFormation"]},
+            {name: "Security", items: ["IAM Policies", "KMS CMK", "Secrets Manager", "Cognito"]},
+            {name: "Development", items: ["DynamoDB", "API Gateway", "S3", "ECS"]}
+        ];
+
+        const questions = [
+            {q: "How to deploy a new version of an app on Beanstalk without downtime?", a: "Immutable Deployment", options: ["All-at-once", "Rolling", "Immutable", "Blue/Green"], explanation: "Immutable deployments replace instances by creating a new set, ensuring zero downtime and easy rollback."},
+            {q: "What is the primary way to encrypt Lambda environment variables?", a: "KMS", options: ["S3", "IAM", "KMS", "Cognito"], explanation: "KMS is used to encrypt environment variables in Lambda."}
+        ];
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            container.innerHTML = domains.map(d => `
+                <div class="bg-gray-800 p-4 rounded">
+                    <h2 class="text-xl font-bold mb-2">${d.name}</h2>
+                    ${d.items.map(i => `
+                        <div class="flex items-center space-x-2">
+                            <input type="checkbox" id="${i}" onclick="saveChecklist('${i}')">
+                            <label for="${i}">${i}</label>
+                        </div>
+                    `).join('')}
+                </div>
+            `).join('');
+            // Load saved
+            domains.forEach(d => d.items.forEach(i => {
+                if(localStorage.getItem(i)) document.getElementById(i).checked = true;
+            }));
+        }
+
+        function saveChecklist(id) {
+            const checked = document.getElementById(id).checked;
+            checked ? localStorage.setItem(id, 'true') : localStorage.removeItem(id);
+        }
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = questions.map((q, idx) => `
+                <div class="bg-gray-800 p-4 rounded">
+                    <p class="mb-2 font-bold">${q.q}</p>
+                    ${q.options.map(opt => `<button class="block w-full text-left bg-gray-700 p-2 mb-1 rounded hover:bg-gray-600" onclick="checkAnswer(${idx}, '${opt}')">${opt}</button>`).join('')}
+                    <div id="res-${idx}" class="hidden mt-2"></div>
+                </div>
+            `).join('');
+        }
+
+        function checkAnswer(idx, opt) {
+            const res = document.getElementById('res-' + idx);
+            res.classList.remove('hidden');
+            res.innerHTML = opt === questions[idx].a ? '<span class="text-green-400">Correct!</span>' : '<span class="text-red-400">Incorrect. Correct: ' + questions[idx].a + '. ' + questions[idx].explanation + '</span>';
+        }
+
+        function showTab(tab) {
+            document.getElementById('checklist-tab').classList.toggle('hidden', tab !== 'checklist');
+            document.getElementById('quiz-tab').classList.toggle('hidden', tab !== 'quiz');
+        }
+
+        renderChecklist();
+        renderQuiz();
+    </script>
+</body>
+</html>
