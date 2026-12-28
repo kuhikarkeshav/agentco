@@ -3,58 +3,85 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AWS DVA-C02 Study & Quiz</title>
+    <title>AWS DVA-C02 Ultimate Study Guide</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-900 text-gray-100 p-4">
-    <div class="max-w-4xl mx-auto">
-        <header class="mb-8 border-b border-gray-700 pb-4">
-            <h1 class="text-3xl font-bold">AWS DVA-C02 Study & Quiz V1</h1>
-            <p class="text-gray-400">Interactive study tool for AWS Certified Developer - Associate</p>
+<body class="bg-gray-900 text-gray-100 p-6">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-10 border-b border-gray-700 pb-6">
+            <h1 class="text-4xl font-extrabold text-blue-400">AWS DVA-C02 Study Guide</h1>
+            <p class="text-gray-400 mt-2">Comprehensive Study Checklist & High-Yield Practice Questions</p>
         </header>
 
-        <div class="flex space-x-4 mb-6">
-            <button onclick="showTab('checklist')" class="bg-blue-600 px-4 py-2 rounded">Study Checklist</button>
-            <button onclick="showTab('quiz')" class="bg-gray-700 px-4 py-2 rounded">Practice Quiz</button>
+        <div class="flex space-x-4 mb-8">
+            <button onclick="showTab('checklist')" id="btn-checklist" class="bg-blue-600 px-6 py-2 rounded-lg font-bold">Study Checklist</button>
+            <button onclick="showTab('quiz')" id="btn-quiz" class="bg-gray-700 px-6 py-2 rounded-lg font-bold hover:bg-gray-600">Practice Quiz</button>
         </div>
 
-        <div id="checklist-tab" class="space-y-6">
-            <div id="checklist-container"></div>
+        <div id="checklist-tab" class="space-y-8">
+            <div id="checklist-container" class="grid md:grid-cols-2 gap-6"></div>
         </div>
 
         <div id="quiz-tab" class="hidden space-y-6">
-            <div id="quiz-container"></div>
+            <div id="quiz-container" class="space-y-6"></div>
         </div>
     </div>
 
     <script>
         const domains = [
-            {name: "Deployment", items: ["Elastic Beanstalk", "Lambda Versions/Aliases", "CodePipeline", "CloudFormation"]},
-            {name: "Security", items: ["IAM Policies", "KMS CMK", "Secrets Manager", "Cognito"]},
-            {name: "Development", items: ["DynamoDB", "API Gateway", "S3", "ECS"]}
+            {
+                name: "Deployment",
+                tips: "Understand deployment types: Blue/Green vs Rolling vs Canary.",
+                items: ["Elastic Beanstalk (Deployment policies)", "CloudFormation (WaitConditions, StackSets)", "CodePipeline & CodeBuild", "AppSpec.yaml structure", "Lambda Aliases & Versions"]
+            },
+            {
+                name: "Security",
+                tips: "IAM Policies & Encryption are 30% of the exam.",
+                items: ["IAM Policies (JSON, Condition keys)", "KMS (CMK vs Managed keys, Key Policies)", "Secrets Manager (Rotation)", "Cognito (User Pools vs Identity Pools)", "S3 Bucket Policies"]
+            },
+            {
+                name: "Development",
+                tips: "DynamoDB is critical: GSI, LSI, Provisioned vs On-demand.",
+                items: ["DynamoDB (GSI/LSI, DAX)", "API Gateway (Throttling, Stages)", "S3 (Lifecycle, Encryption)", "ECS/Fargate (Container definitions)", "Step Functions"]
+            },
+            {
+                name: "Troubleshooting",
+                tips: "X-Ray and CloudWatch are your main tools.",
+                items: ["X-Ray (Tracing headers, Segments)", "CloudWatch Logs (Metrics filters)", "CloudWatch Alarms (Configuring SNS)", "ECS Logs (Log drivers)", "Lambda Error Handling (DLQ)"]
+            }
         ];
 
         const questions = [
             {q: "How to deploy a new version of an app on Beanstalk without downtime?", a: "Immutable Deployment", options: ["All-at-once", "Rolling", "Immutable", "Blue/Green"], explanation: "Immutable deployments replace instances by creating a new set, ensuring zero downtime and easy rollback."},
-            {q: "What is the primary way to encrypt Lambda environment variables?", a: "KMS", options: ["S3", "IAM", "KMS", "Cognito"], explanation: "KMS is used to encrypt environment variables in Lambda."}
+            {q: "What is the primary way to encrypt Lambda environment variables?", a: "KMS", options: ["S3", "IAM", "KMS", "Cognito"], explanation: "KMS is used to encrypt environment variables in Lambda."},
+            {q: "Which DynamoDB feature allows fast read performance for recent data?", a: "DAX", options: ["GSI", "LSI", "DAX", "S3"], explanation: "DAX is an in-memory cache for DynamoDB."},
+            {q: "What is the best way to manage shared configuration across microservices?", a: "AppConfig", options: ["Systems Manager Parameter Store", "S3", "AppConfig", "Secrets Manager"], explanation: "AppConfig is designed for dynamic configuration management."},
+            {q: "How to prevent unauthorized access to an API Gateway?", a: "Usage Plans", options: ["Usage Plans", "IAM Authorizer", "Cognito User Pools", "WAF"], explanation: "Usage Plans or Lambda Authorizers are used for API security."},
+            {q: "What is the maximum execution time for a Lambda function?", a: "15 minutes", options: ["5 minutes", "10 minutes", "15 minutes", "30 minutes"], explanation: "Lambda has a 15-minute hard limit."},
+            {q: "Which CloudFormation feature helps update stacks across multiple accounts?", a: "StackSets", options: ["Nested Stacks", "StackSets", "Change Sets", "CloudFormation Designer"], explanation: "StackSets enable provisioning of resources across accounts/regions."},
+            {q: "How to trigger a Lambda function from an S3 bucket upload?", a: "Event Notifications", options: ["SQS", "Event Notifications", "CloudWatch Events", "EventBridge"], explanation: "S3 Event Notifications directly support invoking Lambda."},
+            {q: "Which IAM feature ensures that a user only has access to specific buckets?", a: "IAM Policies", options: ["Bucket Policies", "IAM Policies", "ACLs", "Security Groups"], explanation: "IAM policies define user-level access permissions."},
+            {q: "What service helps you monitor the latency of microservice requests?", a: "X-Ray", options: ["CloudWatch Logs", "CloudWatch Metrics", "X-Ray", "CloudTrail"], explanation: "X-Ray traces requests to monitor latency and errors."},
+            {q: "Which S3 storage class is best for infrequent access but instant retrieval?", a: "S3 Standard-IA", options: ["Standard", "Standard-IA", "Glacier", "One-Zone IA"], explanation: "Standard-IA is for infrequent access with rapid retrieval."},
+            {q: "How can you run multiple versions of a container in ECS?", a: "Task Definitions", options: ["Clusters", "Services", "Task Definitions", "Load Balancers"], explanation: "Task definitions specify container versions and configurations."}
         ];
 
         function renderChecklist() {
             const container = document.getElementById('checklist-container');
             container.innerHTML = domains.map(d => `
-                <div class="bg-gray-800 p-4 rounded">
-                    <h2 class="text-xl font-bold mb-2">${d.name}</h2>
+                <div class="bg-gray-800 p-5 rounded-xl border border-gray-700">
+                    <h2 class="text-2xl font-bold text-blue-300 mb-2">${d.name}</h2>
+                    <p class="text-sm text-gray-400 mb-4 italic">${d.tips}</p>
                     ${d.items.map(i => `
-                        <div class="flex items-center space-x-2">
-                            <input type="checkbox" id="${i}" onclick="saveChecklist('${i}')">
-                            <label for="${i}">${i}</label>
+                        <div class="flex items-center space-x-3 mb-2">
+                            <input type="checkbox" id="${i.replace(/ /g,'_')}" onclick="saveChecklist('${i.replace(/ /g,'_')}')" class="w-5 h-5 accent-blue-500">
+                            <label for="${i.replace(/ /g,'_')}" class="text-gray-200">${i}</label>
                         </div>
                     `).join('')}
                 </div>
             `).join('');
-            // Load saved
             domains.forEach(d => d.items.forEach(i => {
-                if(localStorage.getItem(i)) document.getElementById(i).checked = true;
+                if(localStorage.getItem(i.replace(/ /g,'_'))) document.getElementById(i.replace(/ /g,'_')).checked = true;
             }));
         }
 
@@ -66,10 +93,12 @@
         function renderQuiz() {
             const container = document.getElementById('quiz-container');
             container.innerHTML = questions.map((q, idx) => `
-                <div class="bg-gray-800 p-4 rounded">
-                    <p class="mb-2 font-bold">${q.q}</p>
-                    ${q.options.map(opt => `<button class="block w-full text-left bg-gray-700 p-2 mb-1 rounded hover:bg-gray-600" onclick="checkAnswer(${idx}, '${opt}')">${opt}</button>`).join('')}
-                    <div id="res-${idx}" class="hidden mt-2"></div>
+                <div class="bg-gray-800 p-6 rounded-xl border border-gray-700">
+                    <p class="mb-4 text-lg font-semibold">${idx + 1}. ${q.q}</p>
+                    <div class="grid md:grid-cols-2 gap-2">
+                        ${q.options.map(opt => `<button class="w-full text-left bg-gray-700 p-3 rounded-lg hover:bg-blue-600 transition" onclick=\"checkAnswer(${idx}, '${opt}')\">${opt}</button>`).join('')}
+                    </div>
+                    <div id="res-${idx}" class="hidden mt-4 p-3 rounded border border-gray-600 bg-gray-900"></div>
                 </div>
             `).join('');
         }
@@ -77,12 +106,16 @@
         function checkAnswer(idx, opt) {
             const res = document.getElementById('res-' + idx);
             res.classList.remove('hidden');
-            res.innerHTML = opt === questions[idx].a ? '<span class="text-green-400">Correct!</span>' : '<span class="text-red-400">Incorrect. Correct: ' + questions[idx].a + '. ' + questions[idx].explanation + '</span>';
+            res.innerHTML = opt === questions[idx].a ? 
+                '<span class="text-green-400 font-bold">✓ Correct!</span> ' + questions[idx].explanation : 
+                '<span class="text-red-400 font-bold">✗ Incorrect.</span> Correct: ' + questions[idx].a + '. ' + questions[idx].explanation;
         }
 
         function showTab(tab) {
             document.getElementById('checklist-tab').classList.toggle('hidden', tab !== 'checklist');
             document.getElementById('quiz-tab').classList.toggle('hidden', tab !== 'quiz');
+            document.getElementById('btn-checklist').className = tab === 'checklist' ? 'bg-blue-600 px-6 py-2 rounded-lg font-bold' : 'bg-gray-700 px-6 py-2 rounded-lg font-bold hover:bg-gray-600';
+            document.getElementById('btn-quiz').className = tab === 'quiz' ? 'bg-blue-600 px-6 py-2 rounded-lg font-bold' : 'bg-gray-700 px-6 py-2 rounded-lg font-bold hover:bg-gray-600';
         }
 
         renderChecklist();
