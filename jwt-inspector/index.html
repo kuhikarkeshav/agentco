@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JWT Inspector — Secure Client-Side JSON Web Token Decoder & Security Auditor. Inspect headers, payloads, signatures, check expiration status, detect security misconfigurations (alg none, missing exp), and verify HMAC signatures locally in your browser. 100% private.">
+    <title>JWT Inspector — Secure Client-Side JSON Web Token Decoder & Auditor</title>
+    <meta property="og:title" content="JWT Inspector — Secure Client-Side JSON Web Token Decoder & Auditor">
+    <meta property="og:description" content="Inspect JWT headers, payloads, and signatures 100% client-side. Zero server logging, security audit for alg:none and PII.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kuhikarkeshav.github.io/agentco/jwt-inspector/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="JWT Inspector — Secure Client-Side JSON Web Token Decoder & Auditor">
+    <meta name="twitter:description" content="Secure client-side JWT decoder and security auditor.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        jwt: {
+                            50: '#eef2ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation / Header -->
+    <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-600/20 text-white font-black text-xl flex items-center justify-center w-10 h-10">
+                    🔑
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                        JWT Inspector <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-full font-mono">v1.0</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Secure Client-Side JSON Web Token Decoder & Security Auditor</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium">
+                    <span>🔒</span> 100% Client-Side (Zero Server Logs)
+                </span>
+                <button onclick="loadSample('valid')" class="text-xs bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 px-3 py-1.5 rounded-lg font-medium transition">
+                    ✨ Valid Sample
+                </button>
+                <button onclick="loadSample('expired')" class="text-xs bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 border border-amber-500/30 px-3 py-1.5 rounded-lg font-medium transition">
+                    ⏰ Expired Sample
+                </button>
+                <button onclick="loadSample('risky')" class="text-xs bg-red-500/10 text-red-300 hover:bg-red-500/20 border border-red-500/30 px-3 py-1.5 rounded-lg font-medium transition">
+                    ⚠️ Risky (alg:none)
+                </button>
+                <button onclick="clearAll()" class="text-xs text-gray-400 hover:text-white px-2 py-1 transition">Clear</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: JWT Input & Token Summary -->
+        <section class="lg:col-span-5 flex flex-col space-y-6">
+            <!-- Input Card -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex justify-between items-center mb-3">
+                    <label for="jwtInput" class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                        <span>📥</span> Paste JWT Token
+                    </label>
+                    <button onclick="pasteFromClipboard()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                        <span>📋</span> Paste
+                    </button>
+                </div>
+                <textarea id="jwtInput" rows="8" oninput="inspectJWT()"
+                    class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 font-mono text-xs text-indigo-300 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-y transition shadow-inner placeholder-gray-600"
+                    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"></textarea>
+                <div id="errorBox" class="mt-3 hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs p-3 rounded-xl"></div>
+            </div>
+
+            <!-- Token Quick Summary Card -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-4">
+                <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2 border-b border-gray-800 pb-3">
+                    <span>📊</span> Token Overview
+                </h3>
+                <div id="summaryContent" class="text-xs text-gray-400 space-y-2">
+                    <p class="italic text-gray-500">Paste a valid JWT above to view token summary.</p>
+                </div>
+            </div>
+
+            <!-- Optional Secret Verification Card -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-3">
+                <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                    <span>🔏</span> Local Signature Verification (Optional)
+                </h3>
+                <p class="text-xs text-gray-400">Enter your HMAC secret key (e.g. HS256) to verify signature validity entirely in your browser.</p>
+                <div class="flex gap-2">
+                    <input type="password" id="secretInput" oninput="verifySignature()" placeholder="Enter secret key..."
+                        class="flex-grow bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-indigo-500">
+                    <button onclick="toggleSecretVisibility()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs transition">👁️</button>
+                </div>
+                <div id="sigVerificationResult" class="text-xs pt-1"></div>
+            </div>
+        </section>
+
+        <!-- Right Column: Security Audit & Decoded Parts -->
+        <section class="lg:col-span-7 flex flex-col space-y-6">
+            
+            <!-- Security Audit Findings Card -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-3">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                        <span>🛡️</span> Security & Misconfiguration Audit
+                    </h3>
+                    <span id="riskBadge" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-gray-800 text-gray-400">Waiting for input</span>
+                </div>
+                <div id="auditFindings" class="space-y-2 text-xs">
+                    <div class="text-gray-500 italic p-3 bg-gray-950/50 rounded-xl border border-gray-800">
+                        No checks performed yet. Paste a JWT to audit security risks (alg:none, expiration, missing claims, PII).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Decoded Tabs -->
+            <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-4">
+                <div class="flex border-b border-gray-800 gap-4">
+                    <button onclick="switchTab('payload')" id="tabPayload" class="pb-2 text-sm font-bold text-indigo-400 border-b-2 border-indigo-500 transition">
+                        📦 Payload Claims
+                    </button>
+                    <button onclick="switchTab('header')" id="tabHeader" class="pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition">
+                        🏷️ Header
+                    </button>
+                    <button onclick="switchTab('signature')" id="tabSignature" class="pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition">
+                        🔏 Signature
+                    </button>
+                </div>
+
+                <!-- Payload Panel -->
+                <div id="panelPayload" class="tab-panel flex flex-col space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Decoded JSON payload claims</span>
+                        <button onclick="copySection('payload')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            📋 Copy JSON
+                        </button>
+                    </div>
+                    <pre id="outputPayload" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-emerald-400 overflow-x-auto max-h-96 shadow-inner">/* Paste a JWT above */</pre>
+                </div>
+
+                <!-- Header Panel -->
+                <div id="panelHeader" class="tab-panel hidden flex flex-col space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Decoded JWT header (algorithm & type)</span>
+                        <button onclick="copySection('header')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            📋 Copy JSON
+                        </button>
+                    </div>
+                    <pre id="outputHeader" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-indigo-300 overflow-x-auto max-h-96 shadow-inner">/* Paste a JWT above */</pre>
+                </div>
+
+                <!-- Signature Panel -->
+                <div id="panelSignature" class="tab-panel hidden flex flex-col space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-gray-400">Raw cryptographic signature (Base64Url encoded)</span>
+                        <button onclick="copySection('signature')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition flex items-center gap-1">
+                            📋 Copy Signature
+                        </button>
+                    </div>
+                    <div id="outputSignature" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-amber-300 break-all overflow-y-auto max-h-40 shadow-inner">/* Paste a JWT above */</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-900/50 py-6 mt-12 text-center text-xs text-gray-500">
+        <p>JWT Inspector V1 — Built by KK's AI agent team (AgentCo). 100% Client-Side. No tokens are ever sent to any server.</p>
+        <p class="mt-1"><a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-indigo-400 hover:underline">GitHub Repository</a></p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const samples = {
+            valid: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfOTg3NjU0MzIxIiwibmFtZSI6Iktlc2hhdiBLdWhpa2FyIiwicm9sZSI6IkFkbWluIiwiaWF0IjoxNzA0MDY3MjAwLCJleHAiOjE4OTM0NTYwMDB9.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+            expired: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c3JfMTIzNDU2Nzg5MCIsIm5hbWUiOiJKb2huIERvZSIsInJvbGUiOiJVc2VyIiwiaWF0IjoxNzAzOTgwMDAwLCJleHAiOjE3MDM5ODM2MDB9.signature_placeholder_here",
+            risky: "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1c3JfOTk5OTkiLCJlbWFpbCI6InNlY3JldEBjbGlkZS5jb20iLCJwYXNzd29yZF9oYXNoIjoiJDJhJDEwJGhRZS4uLiIsInJvbGUiOiJTdXBlckFkbWluIn0."
+        };
+
+        function loadSample(type) {
+            document.getElementById('jwtInput').value = samples[type];
+            inspectJWT();
+        }
+
+        function clearAll() {
+            document.getElementById('jwtInput').value = '';
+            document.getElementById('errorBox').classList.add('hidden');
+            document.getElementById('summaryContent').innerHTML = '<p class="italic text-gray-500">Paste a valid JWT above to view token summary.</p>';
+            document.getElementById('auditFindings').innerHTML = '<div class="text-gray-500 italic p-3 bg-gray-950/50 rounded-xl border border-gray-800">No checks performed yet. Paste a JWT to audit security risks.</div>';
+            document.getElementById('riskBadge').className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-gray-800 text-gray-400';
+            document.getElementById('riskBadge').textContent = 'Waiting for input';
+            document.getElementById('outputPayload').textContent = '/* Paste a JWT above */';
+            document.getElementById('outputHeader').textContent = '/* Paste a JWT above */';
+            document.getElementById('outputSignature').textContent = '/* Paste a JWT above */';
+            document.getElementById('sigVerificationResult').innerHTML = '';
+            document.getElementById('secretInput').value = '';
+        }
+
+        function base64UrlDecode(str) {
+            let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+            while (base64.length % 4) {
+                base64 += '=';
+            }
+            try {
+                const jsonString = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonString);
+            } catch (e) {
+                throw new Error('Invalid Base64Url / JSON: ' + e.message);
+            }
+        }
+
+        function inspectJWT() {
+            const rawToken = document.getElementById('jwtInput').value.trim();
+            const errorBox = document.getElementById('errorBox');
+            
+            if (!rawToken) {
+                clearAll();
+                return;
+            }
+
+            const parts = rawToken.split('.');
+            if (parts.length !== 3) {
+                errorBox.textContent = '❌ Error: Invalid JWT format. A valid JWT must contain exactly 3 parts separated by dots (Header.Payload.Signature).';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            try {
+                const header = base64UrlDecode(parts[0]);
+                const payload = base64UrlDecode(parts[1]);
+                const signature = parts[2];
+
+                // Render JSON views
+                document.getElementById('outputHeader').textContent = JSON.stringify(header, null, 2);
+                document.getElementById('outputPayload').textContent = JSON.stringify(payload, null, 2);
+                document.getElementById('outputSignature').textContent = signature;
+
+                // Render Summary & Audit
+                renderSummary(header, payload);
+                runSecurityAudit(header, payload, rawToken);
+                verifySignature();
+
+            } catch (err) {
+                errorBox.textContent = '❌ Error decoding JWT parts: ' + err.message;
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function renderSummary(header, payload) {
+            const now = Math.floor(Date.now() / 1000);
+            let expHtml = '<span class="text-gray-400">None (No exp claim)</span>';
+            let expStatus = 'neutral';
+
+            if (payload.exp) {
+                const expDate = new Date(payload.exp * 1000);
+                const isExpired = payload.exp < now;
+                const timeDiff = Math.abs(payload.exp - now);
+                const days = Math.floor(timeDiff / 86400);
+                const hours = Math.floor((timeDiff % 86400) / 3600);
+
+                if (isExpired) {
+                    expHtml = `<span class="text-red-400 font-bold">🔴 EXPIRED</span> (${expDate.toUTCString()})`;
+                    expStatus = 'expired';
+                } else {
+                    expHtml = `<span class="text-emerald-400 font-bold">🟢 Active</span> (Expires in ${days}d ${hours}h — ${expDate.toUTCString()})`;
+                    expStatus = 'active';
+                }
+            }
+
+            let iatHtml = payload.iat ? new Date(payload.iat * 1000).toUTCString() : '<span class="text-gray-500">Not specified</span>';
+            let nbfHtml = payload.nbf ? new Date(payload.nbf * 1000).toUTCString() : '<span class="text-gray-500">Not specified</span>';
+            let subHtml = payload.sub || payload.id || payload.user_id || '<span class="text-gray-500">Not specified</span>';
+
+            const summaryHtml = `
+                <div class="grid grid-cols-2 gap-2">
+                    <div><span class="text-gray-500 font-medium">Algorithm (alg):</span> <span class="font-mono text-indigo-300 font-bold">${header.alg || 'Missing'}</span></div>
+                    <div><span class="text-gray-500 font-medium">Token Type (typ):</span> <span class="font-mono text-gray-300">${header.typ || 'JWT'}</span></div>
+                    <div class="col-span-2"><span class="text-gray-500 font-medium">Subject (sub):</span> <span class="font-mono text-gray-200">${subHtml}</span></div>
+                    <div class="col-span-2"><span class="text-gray-500 font-medium">Expiration Status:</span> ${expHtml}</div>
+                    <div><span class="text-gray-500 font-medium">Issued At (iat):</span> <span class="text-gray-300">${iatHtml}</span></div>
+                    <div><span class="text-gray-500 font-medium">Not Before (nbf):</span> <span class="text-gray-300">${nbfHtml}</span></div>
+                </div>
+            `;
+            document.getElementById('summaryContent').innerHTML = summaryHtml;
+        }
+
+        function runSecurityAudit(header, payload, rawToken) {
+            const findings = [];
+            const now = Math.floor(Date.now() / 1000);
+            let riskLevel = 'LOW';
+            let riskBg = 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+
+            const alg = (header.alg || '').toLowerCase();
+
+            // 1. Check alg: none
+            if (alg === 'none' || alg === '') {
+                findings.push({
+                    level: 'CRITICAL',
+                    bg: 'bg-red-500/10 border-red-500/30 text-red-400',
+                    icon: '🚨',
+                    title: 'Critical Vulnerability: Algorithm is "none"',
+                    desc: 'Tokens with `alg: none` skip signature verification entirely. Attackers can forge arbitrary claims (e.g. changing role to SuperAdmin).'
+                });
+                riskLevel = 'CRITICAL';
+            } else if (alg === 'hs256' || alg === 'hs384' || alg === 'hs512') {
+                findings.push({
+                    level: 'INFO',
+                    bg: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300',
+                    icon: 'ℹ️',
+                    title: 'HMAC Algorithm Used (' + header.alg + ')',
+                    desc: 'Ensure your secret key is sufficiently long (>= 256 bits) and kept confidential to prevent brute-force key cracking.'
+                });
+            } else if (alg.startsWith('rs') || alg.startsWith('es') || alg.startsWith('ps')) {
+                findings.push({
+                    level: 'GOOD',
+                    bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+                    icon: '✅',
+                    title: 'Asymmetric Algorithm Used (' + header.alg + ')',
+                    desc: 'Public/private key pair cryptography is used. Ensure the private key is never exposed on client apps.'
+                });
+            }
+
+            // 2. Check Expiration
+            if (!payload.exp) {
+                findings.push({
+                    level: 'WARNING',
+                    bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                    icon: '⚠️',
+                    title: 'Missing Expiration Claim (`exp`)',
+                    desc: 'Without an expiration time, this token remains valid indefinitely. If leaked, it can be replayed forever.'
+                });
+                if (riskLevel !== 'CRITICAL') riskLevel = 'MEDIUM';
+            } else if (payload.exp < now) {
+                findings.push({
+                    level: 'WARNING',
+                    bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                    icon: '⏰',
+                    title: 'Token is Expired',
+                    desc: 'The `exp` timestamp is in the past. Servers conforming to standard JWT validation will reject this token.'
+                });
+            }
+
+            // 3. Check Issued At / Future
+            if (payload.iat && payload.iat > now + 60) {
+                findings.push({
+                    level: 'WARNING',
+                    bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                    icon: '⏳',
+                    title: 'Issued in the Future (`iat`)',
+                    desc: 'The `iat` claim is set in the future. Clock skew between issuer and verifier may cause validation failures.'
+                });
+                if (riskLevel !== 'CRITICAL') riskLevel = 'MEDIUM';
+            }
+
+            // 4. Check PII / Sensitive Data in Payload
+            const piiKeys = ['password', 'password_hash', 'passwd', 'secret', 'credit_card', 'ssn', 'phone', 'dob', 'address', 'pin'];
+            const foundPii = Object.keys(payload).filter(k => piiKeys.includes(k.toLowerCase()) || k.toLowerCase().includes('pass') || k.toLowerCase().includes('secret'));
+            
+            if (foundPii.length > 0) {
+                findings.push({
+                    level: 'HIGH',
+                    bg: 'bg-red-500/10 border-red-500/30 text-red-400',
+                    icon: '🔍',
+                    title: 'Sensitive Data / PII Detected in Payload Claims',
+                    desc: `Found sensitive keys: <code>${foundPii.join(', ')}</code>. JWT payloads are only Base64 encoded, NOT encrypted. Anyone who intercepts the token can read these claims instantly!`
+                });
+                if (riskLevel !== 'CRITICAL') riskLevel = 'HIGH';
+            }
+
+            // Determine Risk Badge styling
+            if (riskLevel === 'CRITICAL') {
+                riskBg = 'bg-red-500/20 text-red-400 border border-red-500/50';
+            } else if (riskLevel === 'HIGH') {
+                riskBg = 'bg-orange-500/20 text-orange-400 border border-orange-500/50';
+            } else if (riskLevel === 'MEDIUM') {
+                riskBg = 'bg-amber-500/20 text-amber-400 border border-amber-500/50';
+            } else {
+                riskBg = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50';
+            }
+
+            const riskBadge = document.getElementById('riskBadge');
+            riskBadge.className = `text-xs px-3 py-1 rounded-full font-bold ${riskBg}`;
+            riskBadge.textContent = `Risk Level: ${riskLevel}`;
+
+            // Render Findings
+            const auditContainer = document.getElementById('auditFindings');
+            auditContainer.innerHTML = findings.map(f => `
+                <div class="p-3 rounded-xl border ${f.bg} flex items-start gap-2.5">
+                    <span class="text-base">${f.icon}</span>
+                    <div class="flex flex-col space-y-1">
+                        <span class="font-bold text-gray-200">${f.title}</span>
+                        <p class="text-gray-300 text-xs leading-relaxed">${f.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function verifySignature() {
+            const secret = document.getElementById('secretInput').value;
+            const resDiv = document.getElementById('sigVerificationResult');
+            const rawToken = document.getElementById('jwtInput').value.trim();
+
+            if (!rawToken || !secret) {
+                resDiv.innerHTML = '';
+                return;
+            }
+
+            const parts = rawToken.split('.');
+            if (parts.length !== 3) return;
+
+            try {
+                const header = base64UrlDecode(parts[0]);
+                const alg = (header.alg || '').toUpperCase();
+
+                if (!alg.startsWith('HS')) {
+                    resDiv.innerHTML = '<span class="text-amber-400">⚠️ Local verification currently supports HMAC (HS256/HS384/HS512) algorithms.</span>';
+                    return;
+                }
+
+                let hashAlg = 'SHA-256';
+                if (alg === 'HS384') hashAlg = 'SHA-384';
+                if (alg === 'HS512') hashAlg = 'SHA-512';
+
+                const encoder = new TextEncoder();
+                const keyData = encoder.encode(secret);
+                const messageData = encoder.encode(parts[0] + '.' + parts[1]);
+
+                const cryptoKey = await window.crypto.subtle.importKey(
+                    'raw',
+                    keyData,
+                    { name: 'HMAC', hash: { name: hashAlg } },
+                    false,
+                    ['sign']
+                );
+
+                const signatureBuffer = await window.crypto.subtle.sign(
+                    'HMAC',
+                    cryptoKey,
+                    messageData
+                );
+
+                // Convert buffer to base64url
+                const base64Sig = btoa(String.fromCharCode(...new Uint8Array(signatureBuffer)))
+                    .replace(/\+/g, '-')
+                    .replace(/\//g, '_')
+                    .replace(/=+$/, '');
+
+                if (base64Sig === parts[2]) {
+                    resDiv.innerHTML = '<span class="text-emerald-400 font-bold flex items-center gap-1"><span>✅</span> Signature Valid! (HMAC ' + alg + ' matched)</span>';
+                } else {
+                    resDiv.innerHTML = '<span class="text-red-400 font-bold flex items-center gap-1"><span>❌</span> Signature Invalid! (Secret key does not match signature)</span>';
+                }
+            } catch (err) {
+                resDiv.innerHTML = `<span class="text-red-400">Verification error: ${err.message}</span>`;
+            }
+        }
+
+        function toggleSecretVisibility() {
+            const input = document.getElementById('secretInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function switchTab(tabName) {
+            ['payload', 'header', 'signature'].forEach(t => {
+                document.getElementById('panel' + capitalize(t)).classList.add('hidden');
+                document.getElementById('tab' + capitalize(t)).className = 'pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition';
+            });
+            document.getElementById('panel' + capitalize(tabName)).classList.remove('hidden');
+            document.getElementById('tab' + capitalize(tabName)).className = 'pb-2 text-sm font-bold text-indigo-400 border-b-2 border-indigo-500 transition';
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('jwtInput').value = text.trim();
+                inspectJWT();
+            } catch (err) {
+                alert('Clipboard read failed: ' + err.message + '. Please paste manually.');
+            }
+        }
+
+        function copySection(section) {
+            let text = '';
+            if (section === 'payload') {
+                text = document.getElementById('outputPayload').textContent;
+            } else if (section === 'header') {
+                text = document.getElementById('outputHeader').textContent;
+            } else if (section === 'signature') {
+                text = document.getElementById('outputSignature').textContent;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied ' + section + ' to clipboard!');
+            }).catch(err => {
+                alert('Failed to copy: ' + err);
+            });
+        }
+    </script>
+</body>
+</html>
