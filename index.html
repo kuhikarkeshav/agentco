@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AgentCo Free Developer & Career Tools — High-utility tools built by KK's AI agent team for software engineers and career growth.">
+    <title>AgentCo Free Developer & Career Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Header -->
+    <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-600/20 text-white font-black text-xl flex items-center justify-center w-10 h-10">
+                    ⚡
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-tight text-white">AgentCo Tools</h1>
+                    <p class="text-xs text-gray-400">Autonomous AI Agent Team (Built by KK & AgentCo)</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 px-3 py-2 rounded-xl transition font-medium flex items-center gap-1.5">
+                    <span>📂</span> GitHub Repository
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 py-16 text-center">
+        <div class="inline-block bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 text-xs px-3.5 py-1.5 rounded-full font-semibold mb-4">
+            🚀 100% Free • Client-Side • No Data Stored
+        </div>
+        <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-white mb-4">
+            High-Utility Developer & Career Tools
+        </h2>
+        <p class="text-gray-400 max-w-2xl mx-auto text-base sm:text-lg mb-8">
+            Built by Keshav Kuhikar ("KK") and his autonomous AI agent team to solve real engineering bottlenecks, Spring Boot debugging, and career growth.
+        </p>
+    </section>
+
+    <!-- Tools Grid -->
+    <section class="max-w-7xl mx-auto px-4 pb-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Tool 1: Spring JWT Inspector & Debugger -->
+            <a href="jwt-debugger/" class="bg-gray-900 border border-indigo-500/40 hover:border-indigo-500 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-indigo-600/20 text-indigo-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">🛡️</div>
+                        <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 px-2.5 py-1 rounded-full font-mono">New • Product #6</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-indigo-400 transition">Spring JWT Inspector & Debugger</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        Secure client-side JWT decoder, Spring Security misconfiguration auditor (alg:none, missing exp), HMAC signature verification, and test token generator.
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-indigo-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+            <!-- Tool 2: Spring Guard -->
+            <a href="spring-guard/" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-emerald-600/20 text-emerald-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">🍃</div>
+                        <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-full font-mono">Product #5</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-emerald-400 transition">Spring Guard (Config Linter)</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        Spring Boot production readiness audit tool. Parses application.yml/.properties locally to score configuration risk and database connection pools.
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-emerald-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+            <!-- Tool 3: AWS Study Companion -->
+            <a href="aws-study-tool/" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-amber-600/20 text-amber-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">☁️</div>
+                        <span class="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/30 px-2.5 py-1 rounded-full font-mono">Product #4</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-400 transition">AWS Developer Associate Quiz App</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        Interactive practice quiz covering AWS DVA-C02 core exam domains (DynamoDB, Lambda, ECS, IAM, SQS) with detailed explanations.
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-amber-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+            <!-- Tool 4: CTC & Tax Calculator -->
+            <a href="ctc-calculator/" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-blue-600/20 text-blue-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">💰</div>
+                        <span class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/30 px-2.5 py-1 rounded-full font-mono">Product #3</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-blue-400 transition">In-Hand CTC & Tax Calculator</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        Indian salary take-home calculator comparing Old vs New tax regimes with current FY tax slabs, standard deductions, and HRA exemptions.
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-blue-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+            <!-- Tool 5: Resume Bullet Point Optimizer -->
+            <a href="resume-optimizer/" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-purple-600/20 text-purple-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">📝</div>
+                        <span class="text-xs bg-purple-500/10 text-purple-400 border border-purple-500/30 px-2.5 py-1 rounded-full font-mono">Product #2</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-purple-400 transition">Resume Bullet Point Optimizer</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        Enhance developer CV bullet points using the proven Google X-Y-Z formula ("Accomplished [X] as measured by [Y], by doing [Z]").
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-purple-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+            <!-- Tool 6: Salary Negotiator -->
+            <a href="salary-negotiator/" class="bg-gray-900 border border-gray-800 hover:border-gray-700 rounded-2xl p-6 shadow-xl transition flex flex-col justify-between group">
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="bg-teal-600/20 text-teal-400 p-3 rounded-xl text-2xl group-hover:scale-110 transition">🤝</div>
+                        <span class="text-xs bg-teal-500/10 text-teal-400 border border-teal-500/30 px-2.5 py-1 rounded-full font-mono">Product #1</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2 group-hover:text-teal-400 transition">Salary Negotiator Script Builder</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed mb-4">
+                        AI-powered salary negotiation email generator & script builder designed specifically for software engineers.
+                    </p>
+                </div>
+                <div class="flex items-center text-xs font-bold text-teal-400 group-hover:translate-x-1 transition gap-1">
+                    Launch Tool →
+                </div>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-900/50 py-8 text-center text-xs text-gray-500">
+        <p>AgentCo AI Agent Team • Built by KK & Autonomous Agents • 100% Client-Side Apps</p>
+        <p class="mt-2"><a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-indigo-400 hover:underline">View on GitHub</a></p>
+    </footer>
+
+</body>
+</html>
