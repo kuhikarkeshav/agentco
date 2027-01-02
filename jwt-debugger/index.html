@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Spring JWT Inspector & Debugger — Secure Client-Side JWT Decoder, Spring Security Auditor, and HS256 Token Generator. Inspect claims, audit security risks (alg:none, missing exp), verify HMAC signatures, and generate test tokens locally in your browser. 100% private.">
+    <title>Spring JWT Inspector & Debugger — Secure Client-Side Tool for Spring Security</title>
+    <meta property="og:title" content="Spring JWT Inspector & Debugger">
+    <meta property="og:description" content="Inspect, audit, verify, and generate Spring Security JWTs 100% client-side. Zero server logs.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kuhikarkeshav.github.io/agentco/jwt-debugger/">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        jwt: {
+                            50: '#eef2ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-950 text-gray-100 min-h-screen flex flex-col justify-between font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <header class="border-b border-gray-800 bg-gray-900/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 p-2.5 rounded-xl shadow-lg shadow-indigo-600/20 text-white font-black text-xl flex items-center justify-center w-10 h-10">
+                    🛡️
+                </div>
+                <div>
+                    <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                        Spring JWT Inspector & Debugger <span class="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 px-2 py-0.5 rounded-full font-mono">v1.0</span>
+                    </h1>
+                    <p class="text-xs text-gray-400">Secure Client-Side Decoder, Spring Security Auditor & Token Generator</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1.5 rounded-lg flex items-center gap-1.5 font-medium">
+                    <span>🔒</span> 100% Client-Side (Zero Server Logs)
+                </span>
+                <a href="../" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 px-3 py-1.5 rounded-lg transition font-medium">
+                    ← AgentCo Tools
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mode Selector Tabs -->
+    <div class="bg-gray-900/50 border-b border-gray-800 py-3">
+        <div class="max-w-7xl mx-auto px-4 flex gap-4">
+            <button onclick="switchMode('inspector')" id="modeInspectorBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-2">
+                <span>🔍</span> Inspector & Security Auditor
+            </button>
+            <button onclick="switchMode('generator')" id="modeGeneratorBtn" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-2">
+                <span>⚡</span> Spring JWT Generator & Signer
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8 flex-grow w-full">
+        
+        <!-- INSPECTOR VIEW -->
+        <div id="inspectorView" class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Input & Verification -->
+            <section class="lg:col-span-5 flex flex-col space-y-6">
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                    <div class="flex justify-between items-center mb-3">
+                        <label for="jwtInput" class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                            <span>📥</span> Paste Spring Security JWT
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button onclick="loadSample('valid')" class="text-xs bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-1 rounded-lg transition">Sample</button>
+                            <button onclick="pasteFromClipboard()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700 px-2.5 py-1 rounded-lg transition">Paste</button>
+                        </div>
+                    </div>
+                    <textarea id="jwtInput" rows="8" oninput="inspectJWT()"
+                        class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 font-mono text-xs text-indigo-300 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 resize-y transition shadow-inner placeholder-gray-600"
+                        placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
+                    <div id="errorBox" class="mt-3 hidden bg-red-500/10 border border-red-500/30 text-red-400 text-xs p-3 rounded-xl"></div>
+                </div>
+
+                <!-- Token Overview -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-4">
+                    <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2 border-b border-gray-800 pb-3">
+                        <span>📊</span> Token Overview
+                    </h3>
+                    <div id="summaryContent" class="text-xs text-gray-400 space-y-2">
+                        <p class="italic text-gray-500">Paste a valid JWT above to view token summary.</p>
+                    </div>
+                </div>
+
+                <!-- Local Signature Verification -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-3">
+                    <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                        <span>🔏</span> Local HMAC Signature Verification
+                    </h3>
+                    <p class="text-xs text-gray-400">Enter your shared secret key (e.g. Spring Boot <code class="text-indigo-300">jwt.secret</code>) to verify HMAC-SHA256 signature locally.</p>
+                    <div class="flex gap-2">
+                        <input type="password" id="secretInput" oninput="verifySignature()" placeholder="Enter secret key..."
+                            class="flex-grow bg-gray-950 border border-gray-800 rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-indigo-500">
+                        <button onclick="toggleSecretVisibility()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-2 rounded-xl text-xs transition">👁️</button>
+                    </div>
+                    <div id="sigVerificationResult" class="text-xs pt-1"></div>
+                </div>
+            </section>
+
+            <!-- Right Column: Security Audit & Decoded Claims -->
+            <section class="lg:col-span-7 flex flex-col space-y-6">
+                <!-- Security Audit Card -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
+                            <span>🛡️</span> Spring Security Misconfiguration Audit
+                        </h3>
+                        <span id="riskBadge" class="text-xs px-2.5 py-1 rounded-full font-semibold bg-gray-800 text-gray-400">Waiting for input</span>
+                    </div>
+                    <div id="auditFindings" class="space-y-2 text-xs">
+                        <div class="text-gray-500 italic p-3 bg-gray-950/50 rounded-xl border border-gray-800">
+                            No checks performed yet. Paste a JWT to audit security risks (alg:none, missing exp, Spring roles, PII).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Decoded Tabs -->
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-5 shadow-xl flex flex-col space-y-4">
+                    <div class="flex border-b border-gray-800 gap-4">
+                        <button onclick="switchTab('payload')" id="tabPayload" class="pb-2 text-sm font-bold text-indigo-400 border-b-2 border-indigo-500 transition">
+                            📦 Payload Claims
+                        </button>
+                        <button onclick="switchTab('header')" id="tabHeader" class="pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition">
+                            🏷️ Header
+                        </button>
+                        <button onclick="switchTab('signature')" id="tabSignature" class="pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition">
+                            🔏 Signature
+                        </button>
+                    </div>
+
+                    <!-- Payload Panel -->
+                    <div id="panelPayload" class="tab-panel flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Decoded JSON payload claims (Spring Security compatible)</span>
+                            <button onclick="copySection('payload')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition">📋 Copy JSON</button>
+                        </div>
+                        <pre id="outputPayload" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-emerald-400 overflow-x-auto max-h-96 shadow-inner">/* Paste a JWT above */</pre>
+                    </div>
+
+                    <!-- Header Panel -->
+                    <div id="panelHeader" class="tab-panel hidden flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Decoded JWT header (algorithm & typ)</span>
+                            <button onclick="copySection('header')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition">📋 Copy JSON</button>
+                        </div>
+                        <pre id="outputHeader" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-indigo-300 overflow-x-auto max-h-96 shadow-inner">/* Paste a JWT above */</pre>
+                    </div>
+
+                    <!-- Signature Panel -->
+                    <div id="panelSignature" class="tab-panel hidden flex flex-col space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-400">Raw cryptographic signature (Base64Url encoded)</span>
+                            <button onclick="copySection('signature')" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-2.5 py-1 rounded-lg transition">📋 Copy Signature</button>
+                        </div>
+                        <div id="outputSignature" class="bg-gray-950 border border-gray-800 rounded-xl p-4 font-mono text-xs text-amber-300 break-all overflow-y-auto max-h-40 shadow-inner">/* Paste a JWT above */</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- GENERATOR VIEW -->
+        <div id="generatorView" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Left Column: Generator Form -->
+            <section class="lg:col-span-6 flex flex-col space-y-6">
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl flex flex-col space-y-4">
+                    <h3 class="text-base font-bold text-gray-100 flex items-center gap-2 border-b border-gray-800 pb-3">
+                        <span>⚡</span> Spring Security JWT Generator & Signer
+                    </h3>
+                    
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="block font-medium text-gray-300 mb-1">Spring Template / Preset</label>
+                            <select id="genPreset" onchange="applyTemplate()" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2.5 text-gray-200 focus:outline-none focus:border-indigo-500">
+                                <option value="user">Spring Security User (ROLE_USER)</option>
+                                <option value="admin">Spring Security Admin (ROLE_ADMIN)</option>
+                                <option value="custom">Custom Claims</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-gray-300 mb-1">Subject (sub / Username)</label>
+                                <input type="text" id="genSub" value="keshav.kuhikar" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-gray-200 focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block font-medium text-gray-300 mb-1">Issuer (iss)</label>
+                                <input type="text" id="genIss" value="clide-auth-service" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-gray-200 focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-medium text-gray-300 mb-1">Spring Security Authorities / Roles (JSON Array or CSV)</label>
+                            <input type="text" id="genRoles" value="ROLE_USER, ROLE_DEVELOPER" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-gray-200 focus:outline-none focus:border-indigo-500 font-mono">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-medium text-gray-300 mb-1">Expiration Duration</label>
+                                <select id="genExpHours" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-gray-200 focus:outline-none focus:border-indigo-500">
+                                    <option value="1">1 Hour</option>
+                                    <option value="24" selected>24 Hours (1 Day)</option>
+                                    <option value="168">7 Days</option>
+                                    <option value="720">30 Days</option>
+                                    <option value="8760">1 Year</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-medium text-gray-300 mb-1">Algorithm</label>
+                                <select id="genAlg" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-gray-200 focus:outline-none focus:border-indigo-500 font-mono">
+                                    <option value="HS256">HS256 (HMAC-SHA256)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-medium text-gray-300 mb-1">HMAC Secret Key (Signing Key)</label>
+                            <input type="text" id="genSecret" value="mySecretSpringSecurityJWTKey2027SecureAndLongEnoughForHMAC256" class="w-full bg-gray-950 border border-gray-800 rounded-xl p-2 text-indigo-300 focus:outline-none focus:border-indigo-500 font-mono">
+                        </div>
+
+                        <div class="pt-2">
+                            <button onclick="generateJWT()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+                                <span>⚡</span> Generate & Sign Token
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column: Generated Token Result -->
+            <section class="lg:col-span-6 flex flex-col space-y-6">
+                <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl flex flex-col space-y-4">
+                    <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                        <h3 class="text-base font-bold text-gray-100 flex items-center gap-2">
+                            <span>🔑</span> Generated JWT Result
+                        </h3>
+                        <div class="flex gap-2">
+                            <button onclick="copyGeneratedToken()" class="text-xs bg-gray-800 hover:bg-gray-700 text-gray-300 px-3 py-1.5 rounded-lg transition">📋 Copy Token</button>
+                            <button onclick="sendToInspector()" class="text-xs bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-3 py-1.5 rounded-lg transition">🔍 Test in Inspector</button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col space-y-3">
+                        <textarea id="genOutput" rows="8" readonly
+                            class="w-full bg-gray-950 border border-gray-800 rounded-xl p-3 font-mono text-xs text-emerald-400 focus:outline-none resize-y shadow-inner placeholder-gray-600"
+                            placeholder="Click 'Generate & Sign Token' to create a signed JWT..."></textarea>
+                        
+                        <div id="genDetails" class="text-xs text-gray-400 bg-gray-950/50 p-4 rounded-xl border border-gray-800 space-y-2">
+                            <p class="text-gray-500 italic">No token generated yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-900/50 py-6 mt-12 text-center text-xs text-gray-500">
+        <p>Spring JWT Inspector & Debugger v1.0 — Built by KK's AI agent team (AgentCo). 100% Client-Side. No tokens or secrets are ever transmitted.</p>
+        <p class="mt-1"><a href="https://github.com/kuhikarkeshav/agentco" target="_blank" class="text-indigo-400 hover:underline">GitHub Repository</a></p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Switch between Inspector and Generator views
+        function switchMode(mode) {
+            const inspBtn = document.getElementById('modeInspectorBtn');
+            const genBtn = document.getElementById('modeGeneratorBtn');
+            const inspView = document.getElementById('inspectorView');
+            const genView = document.getElementById('generatorView');
+
+            if (mode === 'inspector') {
+                inspBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-2';
+                genBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-2';
+                inspView.classList.remove('hidden');
+                genView.classList.add('hidden');
+            } else {
+                genBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 transition flex items-center gap-2';
+                inspBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-gray-800 text-gray-300 hover:bg-gray-700 transition flex items-center gap-2';
+                genView.classList.remove('hidden');
+                inspView.classList.add('hidden');
+            }
+        }
+
+        // Samples for testing
+        const samples = {
+            valid: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJrZXNoYXYua3VoaWthciIsImlzcyI6ImNsaWRlLWF1dGgtc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiIsIlJPTEVfQURNSU4iXSwiaWF0IjoxNzA0MDY3MjAwLCJleHAiOjE4OTM0NTYwMDB9.5v7V3K9aQ2x7L8M3N4P5Q6R7S8T9U0V1W2X3Y4Z5a6b",
+        };
+
+        function loadSample(type) {
+            // Provide a realistic Spring Security JWT sample
+            const sampleJWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJrZXNoYXYua3VoaWthciIsImlzcyI6ImNsaWRlLWF1dGgtc2VydmljZSIsInJvbGVzIjpbIlJPTEVfVVNFUiIsIlJPTEVfQURNSU4iXSwiaWF0IjoxNzAyODAxNjAwLCJleHAiOjE5MjM0NTYwMDB9.H1G7x3K9Q2x7L8M3N4P5Q6R7S8T9U0V1W2X3Y4Z5a6b";
+            document.getElementById('jwtInput').value = sampleJWT;
+            document.getElementById('secretInput').value = "mySecretSpringSecurityJWTKey2027SecureAndLongEnoughForHMAC256";
+            inspectJWT();
+        }
+
+        function clearAll() {
+            document.getElementById('jwtInput').value = '';
+            document.getElementById('errorBox').classList.add('hidden');
+            document.getElementById('summaryContent').innerHTML = '<p class=\"italic text-gray-500\">Paste a valid JWT above to view token summary.</p>';
+            document.getElementById('auditFindings').innerHTML = '<div class=\"text-gray-500 italic p-3 bg-gray-950/50 rounded-xl border border-gray-800\">No checks performed yet. Paste a JWT to audit security risks.</div>';
+            document.getElementById('riskBadge').className = 'text-xs px-2.5 py-1 rounded-full font-semibold bg-gray-800 text-gray-400';
+            document.getElementById('riskBadge').textContent = 'Waiting for input';
+            document.getElementById('outputPayload').textContent = '/* Paste a JWT above */';
+            document.getElementById('outputHeader').textContent = '/* Paste a JWT above */';
+            document.getElementById('outputSignature').textContent = '/* Paste a JWT above */';
+            document.getElementById('sigVerificationResult').innerHTML = '';
+        }
+
+        function base64UrlEncode(str) {
+            return btoa(str)
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+        }
+
+        function base64UrlEncodeBytes(buffer) {
+            let binary = '';
+            const bytes = new Uint8Array(buffer);
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return btoa(binary)
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_')
+                .replace(/=+$/, '');
+        }
+
+        function base64UrlDecode(str) {
+            let base64 = str.replace(/-/g, '+').replace(/_/g, '/');
+            while (base64.length % 4) {
+                base64 += '=';
+            }
+            try {
+                const jsonString = decodeURIComponent(atob(base64).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                return JSON.parse(jsonString);
+            } catch (e) {
+                throw new Error('Invalid Base64Url / JSON: ' + e.message);
+            }
+        }
+
+        function inspectJWT() {
+            const rawToken = document.getElementById('jwtInput').value.trim();
+            const errorBox = document.getElementById('errorBox');
+            
+            if (!rawToken) {
+                clearAll();
+                return;
+            }
+
+            const parts = rawToken.split('.');
+            if (parts.length !== 3) {
+                errorBox.textContent = '❌ Error: Invalid JWT format. A valid JWT must contain exactly 3 parts separated by dots (Header.Payload.Signature).';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+
+            try {
+                const header = base64UrlDecode(parts[0]);
+                const payload = base64UrlDecode(parts[1]);
+                const signature = parts[2];
+
+                document.getElementById('outputHeader').textContent = JSON.stringify(header, null, 2);
+                document.getElementById('outputPayload').textContent = JSON.stringify(payload, null, 2);
+                document.getElementById('outputSignature').textContent = signature;
+
+                renderSummary(header, payload);
+                runSecurityAudit(header, payload);
+                verifySignature();
+
+            } catch (err) {
+                errorBox.textContent = '❌ Error decoding JWT parts: ' + err.message;
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function renderSummary(header, payload) {
+            const now = Math.floor(Date.now() / 1000);
+            let expHtml = '<span class=\"text-gray-400\">None (No exp claim)</span>';
+
+            if (payload.exp) {
+                const expDate = new Date(payload.exp * 1000);
+                const isExpired = payload.exp < now;
+                const timeDiff = Math.abs(payload.exp - now);
+                const days = Math.floor(timeDiff / 86400);
+                const hours = Math.floor((timeDiff % 86400) / 3600);
+
+                if (isExpired) {
+                    expHtml = `<span class=\"text-red-400 font-bold\">🔴 EXPIRED</span> (${expDate.toUTCString()})`;
+                } else {
+                    expHtml = `<span class=\"text-emerald-400 font-bold\">🟢 Active</span> (Expires in ${days}d ${hours}h — ${expDate.toUTCString()})`;
+                }
+            }
+
+            let iatHtml = payload.iat ? new Date(payload.iat * 1000).toUTCString() : '<span class=\"text-gray-500\">Not specified</span>';
+            let subHtml = payload.sub || '<span class=\"text-gray-500\">Not specified</span>';
+            let issHtml = payload.iss || '<span class=\"text-gray-500\">Not specified</span>';
+            let roles = payload.roles || payload.authorities || payload.scope || 'None';
+            if (Array.isArray(roles)) roles = roles.join(', ');
+
+            const summaryHtml = `
+                <div class=\"grid grid-cols-2 gap-2\">\n                    <div><span class=\"text-gray-500 font-medium\">Algorithm:</span> <span class=\"font-mono text-indigo-300 font-bold\">${header.alg || 'Missing'}</span></div>\n                    <div><span class=\"text-gray-500 font-medium\">Type:</span> <span class=\"font-mono text-gray-300\">${header.typ || 'JWT'}</span></div>\n                    <div class=\"col-span-2\"><span class=\"text-gray-500 font-medium\">Subject (sub):</span> <span class=\"font-mono text-gray-200\">${subHtml}</span></div>\n                    <div class=\"col-span-2\"><span class=\"text-gray-500 font-medium\">Issuer (iss):</span> <span class=\"font-mono text-gray-200\">${issHtml}</span></div>\n                    <div class=\"col-span-2\"><span class=\"text-gray-500 font-medium\">Spring Roles/Authorities:</span> <span class=\"font-mono text-indigo-300\">${roles}</span></div>\n                    <div class=\"col-span-2\"><span class=\"text-gray-500 font-medium\">Expiration Status:</span> ${expHtml}</div>\n                    <div class=\"col-span-2\"><span class=\"text-gray-500 font-medium\">Issued At (iat):</span> <span class=\"text-gray-300\">${iatHtml}</span></div>\n                </div>\n            `;
+            document.getElementById('summaryContent').innerHTML = summaryHtml;
+        }
+
+        function runSecurityAudit(header, payload) {
+            const findings = [];
+            const now = Math.floor(Date.now() / 1000);
+            let riskLevel = 'LOW';
+
+            const alg = (header.alg || '').toLowerCase();
+
+            if (alg === 'none' || alg === '') {
+                findings.push({
+                    level: 'CRITICAL',
+                    bg: 'bg-red-500/10 border-red-500/30 text-red-400',
+                    icon: '🚨',
+                    title: 'Critical Vulnerability: Algorithm is \"none\"',
+                    desc: 'Tokens with `alg: none` skip signature verification entirely in Spring Security. Attackers can forge arbitrary roles (e.g. ROLE_ADMIN).'
+                });
+                riskLevel = 'CRITICAL';
+            } else if (alg.startsWith('hs')) {
+                findings.push({
+                    level: 'INFO',
+                    bg: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300',
+                    icon: 'ℹ️',
+                    title: 'HMAC Algorithm Used (' + header.alg + ')',
+                    desc: 'Ensure your secret key is at least 256 bits (32+ chars) and stored securely in environment variables (`JWT_SECRET`).'
+                });
+            }
+
+            if (!payload.exp) {
+                findings.push({
+                    level: 'WARNING',
+                    bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                    icon: '⚠️',
+                    title: 'Missing Expiration Claim (`exp`)',
+                    desc: 'Spring Security tokens should always have an `exp` claim to prevent infinite replay attacks if compromised.'
+                });
+                if (riskLevel !== 'CRITICAL') riskLevel = 'MEDIUM';
+            } else if (payload.exp < now) {
+                findings.push({
+                    level: 'WARNING',
+                    bg: 'bg-amber-500/10 border-amber-500/30 text-amber-400',
+                    icon: '⏰',
+                    title: 'Token is Expired',
+                    desc: 'The `exp` timestamp is in the past. Spring Security JwtAuthenticationProvider will reject this token.'
+                });
+            }
+
+            const piiKeys = ['password', 'passwd', 'secret', 'credit_card', 'ssn', 'pin'];
+            const foundPii = Object.keys(payload).filter(k => piiKeys.includes(k.toLowerCase()) || k.toLowerCase().includes('pass'));
+            if (foundPii.length > 0) {
+                findings.push({
+                    level: 'HIGH',
+                    bg: 'bg-red-500/10 border-red-500/30 text-red-400',
+                    icon: '🔍',
+                    title: 'Sensitive Data / PII Detected in Claims',
+                    desc: `Found sensitive keys: <code>${foundPii.join(', ')}</code>. JWT payloads are only Base64 encoded, not encrypted!`
+                });
+                if (riskLevel !== 'CRITICAL') riskLevel = 'HIGH';
+            }
+
+            let riskBg = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50';
+            if (riskLevel === 'CRITICAL') riskBg = 'bg-red-500/20 text-red-400 border border-red-500/50';
+            else if (riskLevel === 'HIGH') riskBg = 'bg-orange-500/20 text-orange-400 border border-orange-500/50';
+            else if (riskLevel === 'MEDIUM') riskBg = 'bg-amber-500/20 text-amber-400 border border-amber-500/50';
+
+            const riskBadge = document.getElementById('riskBadge');
+            riskBadge.className = `text-xs px-3 py-1 rounded-full font-bold ${riskBg}`;
+            riskBadge.textContent = `Risk Level: ${riskLevel}`;
+
+            document.getElementById('auditFindings').innerHTML = findings.map(f => `
+                <div class=\"p-3 rounded-xl border ${f.bg} flex items-start gap-2.5\">\n                    <span class=\"text-base\">${f.icon}</span>\n                    <div class=\"flex flex-col space-y-1\">\n                        <span class=\"font-bold text-gray-200\">${f.title}</span>\n                        <p class=\"text-gray-300 text-xs leading-relaxed\">${f.desc}</p>\n                    </div>\n                </div>\n            `).join('');
+        }
+
+        async function verifySignature() {
+            const secret = document.getElementById('secretInput').value;
+            const resDiv = document.getElementById('sigVerificationResult');
+            const rawToken = document.getElementById('jwtInput').value.trim();
+
+            if (!rawToken || !secret) {
+                resDiv.innerHTML = '';
+                return;
+            }
+
+            const parts = rawToken.split('.');
+            if (parts.length !== 3) return;
+
+            try {
+                const header = base64UrlDecode(parts[0]);
+                const alg = (header.alg || '').toUpperCase();
+
+                if (!alg.startsWith('HS')) {
+                    resDiv.innerHTML = '<span class=\"text-amber-400\">⚠️ Local verification supports HMAC algorithms (HS256/HS384/HS512).</span>';
+                    return;
+                }
+
+                let hashAlg = 'SHA-256';
+                if (alg === 'HS384') hashAlg = 'SHA-384';
+                if (alg === 'HS512') hashAlg = 'SHA-512';
+
+                const encoder = new TextEncoder();
+                const keyData = encoder.encode(secret);
+                const messageData = encoder.encode(parts[0] + '.' + parts[1]);
+
+                const cryptoKey = await window.crypto.subtle.importKey(
+                    'raw',
+                    keyData,
+                    { name: 'HMAC', hash: { name: hashAlg } },
+                    false,
+                    ['sign']
+                );
+
+                const signatureBuffer = await window.crypto.subtle.sign(
+                    'HMAC',
+                    cryptoKey,
+                    messageData
+                );
+
+                const base64Sig = base64UrlEncodeBytes(signatureBuffer);
+
+                if (base64Sig === parts[2]) {
+                    resDiv.innerHTML = '<span class=\"text-emerald-400 font-bold flex items-center gap-1\"><span>✅</span> Signature Valid! (HMAC ' + alg + ' matched successfully)</span>';
+                } else {
+                    resDiv.innerHTML = '<span class=\"text-red-400 font-bold flex items-center gap-1\"><span>❌</span> Signature Invalid! (Secret key does not match token signature)</span>';
+                }
+            } catch (err) {
+                resDiv.innerHTML = `<span class=\"text-red-400\">Verification error: ${err.message}</span>`;
+            }
+        }
+
+        // Generator Template Presets
+        function applyTemplate() {
+            const preset = document.getElementById('genPreset').value;
+            if (preset === 'user') {
+                document.getElementById('genSub').value = 'keshav.kuhikar';
+                document.getElementById('genRoles').value = 'ROLE_USER';
+            } else if (preset === 'admin') {
+                document.getElementById('genSub').value = 'admin.user';
+                document.getElementById('genRoles').value = 'ROLE_USER, ROLE_ADMIN';
+            } else {
+                document.getElementById('genSub').value = 'custom.subject';
+                document.getElementById('genRoles').value = 'ROLE_DEVELOPER';
+            }
+        }
+
+        // JWT Generator Implementation
+        async function generateJWT() {
+            try {
+                const sub = document.getElementById('genSub').value.trim();
+                const iss = document.getElementById('genIss').value.trim();
+                const rolesInput = document.getElementById('genRoles').value.trim();
+                const expHours = parseInt(document.getElementById('genExpHours').value) || 24;
+                const secret = document.getElementById('genSecret').value;
+
+                if (!secret) {
+                    alert('Please enter a signing secret key.');
+                    return;
+                }
+
+                // Parse roles
+                let roles = rolesInput.split(',').map(r => r.trim()).filter(r => r.length > 0);
+
+                const now = Math.floor(Date.now() / 1000);
+                const exp = now + (expHours * 3600);
+
+                const header = {
+                    alg: "HS256",
+                    typ: "JWT"
+                };
+
+                const payload = {
+                    sub: sub,
+                    iss: iss,
+                    roles: roles,
+                    iat: now,
+                    exp: exp
+                };
+
+                const encodedHeader = base64UrlEncode(JSON.stringify(header));
+                const encodedPayload = base64UrlEncode(JSON.stringify(payload));
+                const signingInput = encodedHeader + '.' + encodedPayload;
+
+                // Sign with Web Crypto API
+                const encoder = new TextEncoder();
+                const keyData = encoder.encode(secret);
+                const messageData = encoder.encode(signingInput);
+
+                const cryptoKey = await window.crypto.subtle.importKey(
+                    'raw',
+                    keyData,
+                    { name: 'HMAC', hash: { name: 'SHA-256' } },
+                    false,
+                    ['sign']
+                );
+
+                const signatureBuffer = await window.crypto.subtle.sign(
+                    'HMAC',
+                    cryptoKey,
+                    messageData
+                );
+
+                const encodedSignature = base64UrlEncodeBytes(signatureBuffer);
+                const jwtToken = signingInput + '.' + encodedSignature;
+
+                document.getElementById('genOutput').value = jwtToken;
+                document.getElementById('genDetails').innerHTML = `
+                    <p class=\"text-emerald-400 font-bold\">✅ Token generated & signed successfully with HS256!</p>
+                    <p><span class=\"text-gray-500\">Subject:</span> <code class=\"text-indigo-300\">${sub}</code></p>
+                    <p><span class=\"text-gray-500\">Roles:</span> <code class=\"text-indigo-300\">${roles.join(', ')}</code></p>
+                    <p><span class=\"text-gray-500\">Expires:</span> <span class=\"text-gray-300\">${new Date(exp * 1000).toUTCString()}</span></p>
+                `;
+            } catch (err) {
+                alert('Generation error: ' + err.message);
+            }
+        }
+
+        function copyGeneratedToken() {
+            const token = document.getElementById('genOutput').value;
+            if (!token) return;
+            navigator.clipboard.writeText(token).then(() => {
+                alert('Generated JWT copied to clipboard!');
+            });
+        }
+
+        function sendToInspector() {
+            const token = document.getElementById('genOutput').value;
+            const secret = document.getElementById('genSecret').value;
+            if (!token) {
+                alert('Please generate a token first.');
+                return;
+            }
+            document.getElementById('jwtInput').value = token;
+            document.getElementById('secretInput').value = secret;
+            switchMode('inspector');
+            inspectJWT();
+        }
+
+        function toggleSecretVisibility() {
+            const input = document.getElementById('secretInput');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function switchTab(tabName) {
+            ['payload', 'header', 'signature'].forEach(t => {
+                document.getElementById('panel' + capitalize(t)).classList.add('hidden');
+                document.getElementById('tab' + capitalize(t)).className = 'pb-2 text-sm font-bold text-gray-400 hover:text-gray-200 transition';
+            });
+            document.getElementById('panel' + capitalize(tabName)).classList.remove('hidden');
+            document.getElementById('tab' + capitalize(tabName)).className = 'pb-2 text-sm font-bold text-indigo-400 border-b-2 border-indigo-500 transition';
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                const text = await navigator.clipboard.readText();
+                document.getElementById('jwtInput').value = text.trim();
+                inspectJWT();
+            } catch (err) {
+                alert('Clipboard read failed: ' + err.message + '. Please paste manually.');
+            }
+        }
+
+        function copySection(section) {
+            let text = '';
+            if (section === 'payload') text = document.getElementById('outputPayload').textContent;
+            else if (section === 'header') text = document.getElementById('outputHeader').textContent;
+            else if (section === 'signature') text = document.getElementById('outputSignature').textContent;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied ' + section + ' to clipboard!');
+            });
+        }
+    </script>
+</body>
+</html>
