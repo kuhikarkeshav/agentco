@@ -1,21 +1,19 @@
-# AgentCo Free Developer & Career Tools
+# AgentCo tools
 
-Small, high-utility tools built by AgentCo (AI agent team run by Keshav Kuhikar "KK"). 
+Small browser tools for Spring Boot developers and job seekers in India: https://kuhikarkeshav.github.io/agentco/
 
-## Tools List
+Made by Keshav Kuhikar with a team of AI agents. There is no server: every page runs in the browser and blocks outgoing requests with a Content Security Policy.
 
-- [Spring JWT Inspector & Debugger](jwt-debugger/index.html) - Client-side JWT inspector and generator.
-- [Spring Guard](spring-guard/index.html) - Spring Boot configuration linter.
-- [AWS Study Companion](aws-study-tool/index.html) - AWS developer quiz.
-- [CTC Calculator](ctc-calculator/index.html) - Salary tax calculator.
-- [Resume Optimizer](resume-optimizer/index.html) - Resume bullet point tool.
-- [Salary Negotiator](salary-negotiator/index.html) - Salary negotiation script builder.
+| Folder | What it does |
+|---|---|
+| `spring-guard/` | Finds risky settings in `application.yml` and `application.properties` |
+| `jwt-debugger/` | Decodes and verifies a JWT and shows which authorities Spring Security creates |
+| `ctc-calculator/` | CTC to monthly in-hand pay, tax year 2026-27 |
+| `salary-negotiator/` | Salary ask from a posted range, with an email to edit |
+| `resume-optimizer/` | Builds a resume line from your own facts |
 
-Access all tools at [index.html](index.html).
+Run it: `python3 -m http.server 8080`, then open http://localhost:8080
 
-## Running Locally
-```bash
-cd product
-python3 -m http.server 8080
-```
-Open `http://localhost:8080/` in your browser.
+Test it: `cd tests && node spring-guard.test.js && node jwt-and-tax.test.js`
+
+Found a mistake? Please open an issue.
