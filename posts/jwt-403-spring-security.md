@@ -17,7 +17,9 @@ With a 403, stop checking the signature and look at the authorities.
 |---|---|
 | `"scope": "orders:read"` | `SCOPE_orders:read` |
 | `"scp": ["orders:read"]` | `SCOPE_orders:read` |
-| `"roles": ["ADMIN"]` | none |
+| `"roles": ["ADMIN"]` | no role at all |
+
+On Spring Boot 4 you will also see `FACTOR_BEARER` in the list. Spring Security 7 adds it to show that the user signed in with a token. It is not a role.
 
 `hasRole("ADMIN")` looks for an authority named `ROLE_ADMIN`. With the token above, that authority doesn't exist.
 
@@ -79,6 +81,8 @@ List<String> me(Authentication auth) {
 ```
 
 You can also paste a test token into our free [JWT inspector](https://kuhikarkeshav.github.io/agentco/jwt-debugger/). It lists the authorities Spring Security creates by default and writes the bean for your claim. It runs in your browser and its code can't send the token anywhere. Still, use a test token, not a production one.
+
+We ran this code on Spring Boot 3.5.16 and 4.2.1.
 
 What does your identity provider call its roles claim?
 
